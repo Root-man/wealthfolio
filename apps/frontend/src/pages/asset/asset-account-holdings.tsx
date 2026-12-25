@@ -215,7 +215,7 @@ export function AssetAccountHoldings({ assetId, baseCurrency }: AssetAccountHold
                       currency={h.localCurrency ?? baseCurrency}
                       displayCurrency={false}
                     />
-                    <HoldingPerformancePercent value={gainPct} variant="badge" />
+                    <HoldingPerformancePercent value={gainPct} />
                   </div>
                 </TableCell>
               </TableRow>

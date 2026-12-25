@@ -12,6 +12,7 @@ export interface ThemeDefinition {
 export const themes: readonly ThemeDefinition[] = [
   { id: "signature", name: "Signature", font: "font-sans" },
   { id: "classic", name: "Classic", font: "font-mono" },
+  { id: "statement", name: "Statement", font: "font-sans" },
   { id: "ember", name: "Ember" },
   { id: "cupertino", name: "Cupertino", font: "font-sans" },
   { id: "newspaper", name: "Newspaper" },

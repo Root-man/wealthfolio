@@ -35,6 +35,7 @@ vi.mock("recharts", () => ({
     <output data-testid="domain">{JSON.stringify(domain)}</output>
   ),
   XAxis: () => null,
+  CartesianGrid: () => null,
   ReferenceDot: () => null,
   Tooltip: ({ content }: { content: (props: unknown) => ReactNode }) => (
     <div data-testid="tooltip">{content(tooltip)}</div>

@@ -4,11 +4,8 @@
 /** Rows a step tighter than the shared table's p-4 cells; goes on the table's wrapper. */
 export const HOLDINGS_TABLE_DENSITY = "[&_td]:py-2.5";
 
-/**
- * Gain and loss percents as the dashboard's holding rows draw them: a badge in regular
- * weight (the badge variant defaults to light), a fixed minimum width so a column lines up.
- */
-export const PERCENT_BADGE = "mt-0.5 min-w-15 justify-center text-xs font-normal";
+/** The gain or loss percent under a figure. */
+export const PERCENT_LINE = "mt-0.5 text-xs";
 
 /** The row's actions button: shown on row hover or focus and while open; always on screens without hover. */
 export const ROW_ACTIONS_TRIGGER =

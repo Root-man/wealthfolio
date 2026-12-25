@@ -552,7 +552,7 @@ function AccountLotGroup({
               className="text-xs"
             />
             <ExpandablePercent value={group.gainLossPercent} signDisplay="exceptZero">
-              <GainPercent value={group.gainLossPercent} variant="badge" className="text-xs" />
+              <GainPercent value={group.gainLossPercent} className="text-xs" />
             </ExpandablePercent>
           </div>
         </div>

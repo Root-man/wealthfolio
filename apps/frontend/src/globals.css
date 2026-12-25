@@ -7,6 +7,8 @@
 /* Fonts - using variable fonts where available for best performance */
 /* Inter (sans) - variable font: single file for all weights */
 @import "@fontsource-variable/inter";
+/* Source Sans 3 (sans) - variable font, for the Statement theme */
+@import "@fontsource-variable/source-sans-3";
 /* Merriweather (serif) - selective weights for body/heading use */
 @import "@fontsource/merriweather/400.css";
 @import "@fontsource/merriweather/400-italic.css";
@@ -39,6 +41,15 @@
    win over tracking utilities and theme rules. */
 :root:lang(ar) * {
   letter-spacing: normal !important;
+}
+
+/* Section labels are written uppercase and tracked at each call site; they show in sentence
+   case. Uppercase without tracking (tickers, codes, currency fields) is left alone. Unlayered,
+   to win over the utilities.
+   shortcut: the classes stay in the markup, drop them there if upstream merges stop mattering. */
+.uppercase[class*="tracking-"] {
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 /* Enable class-based dark mode across the subtree (Tailwind v4 pattern) */

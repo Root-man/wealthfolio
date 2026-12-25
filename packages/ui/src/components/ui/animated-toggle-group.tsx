@@ -6,8 +6,8 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 const animatedToggleVariants = cva("relative inline-flex items-center scrollbar-hide overflow-x-auto touch-pan-x", {
   variants: {
     variant: {
-      default: "bg-muted",
-      secondary: "bg-secondary",
+      default: "bg-(--segmented-track)",
+      secondary: "bg-(--segmented-track-secondary)",
     },
     size: {
       default: "gap-1 p-0.5",

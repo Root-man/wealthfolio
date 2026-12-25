@@ -15,8 +15,9 @@ import {
 import { ChartConfig, ChartContainer } from "@wealthfolio/ui/components/ui/chart";
 import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts";
 import type { MouseHandlerDataParam } from "recharts/types/synchronisation/types";
+import { useHistoryChartAxes } from "./history-chart-axes";
 import { getAutomaticHistoryChartScale, type HistoryChartScaleMode } from "./history-chart-scale";
 
 export interface HistoryChartData {
@@ -205,7 +206,6 @@ export function HistoryChart({
   const keepTooltipInside = useViewportBelow(1025);
   const isTouchScrubbingRef = useRef(false);
   const id = useId();
-  const fillGradientId = `historyFill-${id}`;
   const strokeGradientId = `historyStroke-${id}`;
   const data = useMemo(() => sourceData.filter((point) => !point.isUnavailable), [sourceData]);
   const plotData = useMemo(
@@ -226,6 +226,13 @@ export function HistoryChart({
       }),
     [data, scaleMode, netContributionMaxDomainSpanRatio, minDomainSpanRatio],
   );
+
+  const axes = useHistoryChartAxes({
+    dates: sourceData.map(({ date }) => date),
+    domain: scaleConfig.domain,
+    isLog: scaleConfig.scale === "log",
+    currency: sourceData[0]?.currency ?? "",
+  });
 
   const chartConfig = {
     totalValue: {
@@ -280,7 +287,7 @@ export function HistoryChart({
     return null;
   }
 
-  // Gradient stops for fill and stroke based on zero crossing
+  // Where the stroke changes colour
   const zeroPercent = `${(zeroOffset * 100).toFixed(1)}%`;
 
   const maybeTriggerScrubHaptic = (chartState: MouseHandlerDataParam) => {
@@ -314,7 +321,8 @@ export function HistoryChart({
           cursor: showMarkers && isChartHovered && hoveredMarker ? "pointer" : undefined,
         }}
         margin={{
-          top: 0,
+          // Room for the upper half of a label on the top rule.
+          top: 8,
           right: 0,
           left: 0,
           bottom: 0,
@@ -346,28 +354,6 @@ export function HistoryChart({
         }}
       >
         <defs>
-          <linearGradient id={fillGradientId} x1="0" y1="0" x2="0" y2="1">
-            {allNegative ? (
-              <>
-                <stop offset="5%" stopColor={negativeColor} stopOpacity={0.2} />
-                <stop offset="70%" stopColor={negativeColor} stopOpacity={0.12} />
-                <stop offset="100%" stopColor={negativeColor} stopOpacity={0} />
-              </>
-            ) : allPositive ? (
-              <>
-                <stop offset="5%" stopColor={color} stopOpacity={0.2} />
-                <stop offset="70%" stopColor={color} stopOpacity={0.12} />
-                <stop offset="100%" stopColor={color} stopOpacity={0} />
-              </>
-            ) : (
-              <>
-                <stop offset="0%" stopColor={color} stopOpacity={0.2} />
-                <stop offset={zeroPercent} stopColor={color} stopOpacity={0.05} />
-                <stop offset={zeroPercent} stopColor={negativeColor} stopOpacity={0.05} />
-                <stop offset="100%" stopColor={negativeColor} stopOpacity={0.2} />
-              </>
-            )}
-          </linearGradient>
           <linearGradient id={strokeGradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset={zeroPercent} stopColor={color} />
             <stop offset={zeroPercent} stopColor={negativeColor} />
@@ -389,9 +375,10 @@ export function HistoryChart({
             />
           )}
         />
-        <XAxis hide dataKey="date" type="category" />
+        <CartesianGrid {...axes.grid} />
+        <XAxis {...axes.x} dataKey="date" type="category" />
         <YAxis
-          hide
+          {...axes.y}
           type="number"
           scale={scaleConfig.scale === "log" ? "log" : "auto"}
           domain={scaleConfig.domain}
@@ -414,8 +401,8 @@ export function HistoryChart({
               />
             )
           }
-          fillOpacity={1}
-          fill={`url(#${fillGradientId})`}
+          strokeWidth={1.75}
+          fill="none"
           style={{ pointerEvents: "none" }}
         />
         {scaleConfig.showNetContribution && !hideNetContribution && (
@@ -427,7 +414,7 @@ export function HistoryChart({
             dataKey="netContribution"
             stroke="var(--muted-foreground)"
             activeDot={false}
-            fill="transparent"
+            fill="none"
             strokeDasharray="5 5"
             strokeLinejoin="round"
             strokeOpacity={isChartHovered ? 0.8 : 0}

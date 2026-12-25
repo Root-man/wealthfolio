@@ -43,6 +43,7 @@
     "@assistant-ui/react-markdown": "^0.14.26",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/rubik": "^5.3.0",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/merriweather": "^5.3.0",

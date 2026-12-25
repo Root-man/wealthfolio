@@ -1173,12 +1173,12 @@ const AccountPage = () => {
                             className="flex h-5 items-center gap-2 text-sm"
                           >
                             {gainLossAmountToDisplay == null ? (
-                              <span className="text-muted-foreground text-sm font-light">
+                              <span className="text-muted-foreground text-sm">
                                 {t("account:not_available")}
                               </span>
                             ) : (
                               <GainAmount
-                                className="text-sm font-light"
+                                className="text-sm"
                                 value={gainLossAmountToDisplay}
                                 currency={displayedValueCurrency}
                                 displayCurrency={false}
@@ -1186,9 +1186,8 @@ const AccountPage = () => {
                             )}
                             <ReturnPercent
                               result={accountReturnResult}
-                              variant="badge"
                               className="text-xs"
-                              unavailableClassName="bg-foreground/10 rounded-md px-2 py-px text-xs font-light"
+                              unavailableClassName="text-muted-foreground text-xs"
                             />
                           </div>
                         )}
@@ -1233,7 +1232,7 @@ const AccountPage = () => {
                 <CardContent className="p-0">
                   <div className="w-full p-0">
                     <div className="flex w-full flex-col">
-                      <div className="h-120 w-full">
+                      <div className="flex h-120 w-full flex-col gap-2 px-4 pb-4">
                         <HistoryChart
                           data={chartData}
                           isLoading={false}
@@ -1254,7 +1253,7 @@ const AccountPage = () => {
                           }}
                         />
                         <IntervalSelector
-                          className="relative start-0 end-0 bottom-10 z-10"
+                          className="shrink-0"
                           onIntervalSelect={handleIntervalSelect}
                           isLoading={isValuationHistoryLoading}
                           defaultValue={INITIAL_INTERVAL_CODE}

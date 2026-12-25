@@ -169,8 +169,7 @@ export function TopMoversCard({ holdings, currency, isLoading }: HighlightProps)
                             ? holding.dayChangePct
                             : null
                         }
-                        variant="badge"
-                        className="min-w-15 justify-center text-xs"
+                        className="text-xs"
                       />
                     )}
                   </HoldingRow>

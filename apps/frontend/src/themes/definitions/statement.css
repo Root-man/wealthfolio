@@ -1,0 +1,205 @@
+/* @name Statement */
+/* @font font-sans */
+:root {
+  /* A brokerage statement: a white page, ink rules in place of cards, near-square
+     corners, no elevation, and one deep green for actions, selection and the main
+     line. Gain and loss colours stay on figures. */
+  --font-sans: "Source Sans 3 Variable", "Rubik Arabic", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.25rem;
+  --button-radius: 0.25rem;
+  --control-radius: 0.25rem;
+  --control-height: 2.5rem;
+  /* A card is a section under a rule: the page's own white, edged along the top only. */
+  --card-radius: 0rem;
+  --card-border: transparent;
+  --card-shadow: inset 0 1px 0 var(--foreground);
+  --popup-radius: 0.375rem;
+  --dialog-radius: 0.375rem;
+  --badge-radius: 0.1875rem;
+  /* Segmented controls and page tabs: plain text, the selected one underlined. */
+  --segmented-radius: 0rem;
+  --segmented-track: transparent;
+  --segmented-track-secondary: transparent;
+  --segmented-thumb: transparent;
+  --segmented-thumb-shadow: inset 0 -2px 0 var(--primary);
+  --background: #ffffff;
+  --foreground: #1b1f1c;
+  --card: #ffffff;
+  --card-foreground: #1b1f1c;
+  --popover: #ffffff;
+  --popover-foreground: #1b1f1c;
+  --primary: #0b5d4b;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ebe7;
+  --secondary-foreground: #1b1f1c;
+  --muted: #f0f2ef;
+  --muted-foreground: #565e58;
+  --accent: #ebeeea;
+  --accent-foreground: #1b1f1c;
+  --destructive: #a8261c;
+  --destructive-foreground: #ffffff;
+  --success: #1b7a3d;
+  --success-foreground: #ffffff;
+  --warning: #83560c;
+  --warning-foreground: #ffffff;
+  --info: #2a5a86;
+  --info-foreground: #ffffff;
+  --success-subtle: #e9f3ec;
+  --success-subtle-foreground: #17693a;
+  --success-subtle-border: #bfdac8;
+  --destructive-subtle: #f9e9e7;
+  --destructive-subtle-foreground: var(--destructive);
+  --destructive-subtle-border: #eac2bd;
+  --warning-subtle: #f8f0de;
+  --warning-subtle-foreground: #76500f;
+  --warning-subtle-border: #e6d2a6;
+  --info-subtle: #e8eff5;
+  --info-subtle-foreground: var(--info);
+  --info-subtle-border: #c2d3e2;
+  --border: #dcdfda;
+  --input: #c3c8c1;
+  --input-bg: #ffffff;
+  --ring: #0b5d4b;
+  /* Print inks: green, ochre, blue, brick, plum, olive, grey. No gain green or loss red. */
+  --chart-1: #0b5d4b;
+  --chart-2: #b58b35;
+  --chart-3: #42698c;
+  --chart-4: #a96a4b;
+  --chart-5: #7b6790;
+  --chart-6: #7f9a93;
+  --chart-7: #8a8747;
+  --chart-8: #929891;
+  --chart-9: #c3c8c1;
+  --chart-stone: #b4b9b2;
+  --series-1: var(--chart-1);
+  --series-2: #a27a29;
+  --series-3: var(--chart-3);
+  --series-4: var(--chart-4);
+  --series-5: var(--chart-5);
+  --series-6: #64837b;
+  --series-7: #7d7a3c;
+  --series-8: #7d837c;
+  --spending-accent: var(--chart-3);
+  --spending-deep: var(--chart-3);
+  --spending-mid: #7f9db8;
+  --investments: var(--primary);
+  --net-worth: #a27a29;
+  --sidebar: #f4f5f3;
+  --sidebar-foreground: #1b1f1c;
+  --sidebar-primary: #0b5d4b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3e6e1;
+  --sidebar-accent-foreground: #1b1f1c;
+  --sidebar-border: #dcdfda;
+  --sidebar-ring: #0b5d4b;
+  --toast-border: #dcdfda;
+  /* Flat controls: an edge, never a shadow. */
+  --button-weight: 600;
+  --button-outline-shadow: 0 0 #0000;
+  --field-shadow: 0 0 #0000;
+  --switch-thumb-shadow: 0 0 #0000;
+  --overlay-shadow: 0 8px 24px rgb(27 31 28 / 0.14);
+  --popup-shadow: 0 4px 14px rgb(27 31 28 / 0.12);
+  --surface-highlight: transparent;
+  --card-title-size: 1.0625rem;
+  --card-title-tracking: 0;
+  /* Treemap: sage and rose, quieter than the text colours. */
+  --heatmap-positive-low: #e5ece7;
+  --heatmap-positive-high: #98b3a2;
+  --heatmap-negative-low: #f5e3e0;
+  --heatmap-negative-high: #d19a92;
+  --heatmap-blue-low: #dfe9f5;
+  --heatmap-blue-high: #8dacd4;
+  --heatmap-positive-mid: color-mix(
+    in srgb,
+    var(--heatmap-positive-low),
+    var(--heatmap-positive-high)
+  );
+  --heatmap-negative-mid: color-mix(
+    in srgb,
+    var(--heatmap-negative-low),
+    var(--heatmap-negative-high)
+  );
+  --heatmap-blue-mid: color-mix(in srgb, var(--heatmap-blue-low), var(--heatmap-blue-high));
+  --heatmap-label-dark: #121212;
+  --heatmap-label-light: #ffffff;
+}
+
+.dark {
+  --background: #121513;
+  --foreground: #e5e8e5;
+  --card: #121513;
+  --card-foreground: #e5e8e5;
+  --popover: #1b1f1c;
+  --popover-foreground: #e5e8e5;
+  --primary: #72c2a9;
+  --primary-foreground: #06231b;
+  --secondary: #272c29;
+  --secondary-foreground: #e5e8e5;
+  --muted: #1e2320;
+  --muted-foreground: #a1a9a3;
+  --accent: #272c29;
+  --accent-foreground: #e5e8e5;
+  --destructive: #ee8b80;
+  --destructive-foreground: #2a0a06;
+  --success: #7cc793;
+  --success-foreground: #08180d;
+  --warning: #dfb15c;
+  --warning-foreground: #1d1403;
+  --info: #8fb8dc;
+  --info-foreground: #0a1a28;
+  --success-subtle: #16261b;
+  --success-subtle-foreground: var(--success);
+  --success-subtle-border: #2d4b36;
+  --destructive-subtle: #2d1714;
+  --destructive-subtle-border: #59302a;
+  --warning-subtle: #28200f;
+  --warning-subtle-foreground: var(--warning);
+  --warning-subtle-border: #4d3d1b;
+  --info-subtle: #16222d;
+  --info-subtle-border: #2c4358;
+  --border: #2d332f;
+  --input: #414843;
+  --input-bg: #171b18;
+  --ring: #72c2a9;
+  --chart-1: #72c2a9;
+  --chart-2: #d3ab5b;
+  --chart-3: #86abcd;
+  --chart-4: #cf9274;
+  --chart-5: #aa97c0;
+  --chart-6: #9db5ae;
+  --chart-7: #b1ae6c;
+  --chart-8: #a1a9a3;
+  --chart-9: #6a726c;
+  --chart-stone: #59615b;
+  --series-2: var(--chart-2);
+  --series-6: var(--chart-6);
+  --series-7: var(--chart-7);
+  --series-8: var(--chart-8);
+  --spending-mid: #5c7f9f;
+  --net-worth: #d3ab5b;
+  --sidebar: #171b18;
+  --sidebar-foreground: #e5e8e5;
+  --sidebar-primary: #72c2a9;
+  --sidebar-primary-foreground: #06231b;
+  --sidebar-accent: #272c29;
+  --sidebar-accent-foreground: #e5e8e5;
+  --sidebar-border: #2d332f;
+  --sidebar-ring: #72c2a9;
+  --toast-border: #2d332f;
+  --heatmap-positive-low: #213a2c;
+  --heatmap-positive-high: #86bf9c;
+  --heatmap-negative-low: #44272a;
+  --heatmap-negative-high: #ec8a7e;
+  --heatmap-blue-low: #1a3344;
+  --heatmap-blue-high: #58b3ee;
+  --heatmap-label-dark: #121212;
+  --heatmap-label-light: #f4f4f5;
+}
+
+/* Source Sans is drawn smaller than Inter, which the layouts were sized for: scale it to
+   nearly Inter's x-height, so small labels stay readable. */
+:root body {
+  font-size-adjust: 0.52;
+  font-variant-numeric: tabular-nums;
+}

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 import { getAccountBalances } from "@/adapters";
 import { AccountTypeIconTile, IconTile } from "@/components/account-type-icon";
-import { DashboardSectionHeader } from "@/components/dashboard-section";
+import { DashboardSectionHeader, dashboardListClassName } from "@/components/dashboard-section";
 import { InstitutionLogo } from "@/components/institution-logo";
 import {
   ViewMenu,
@@ -32,7 +32,7 @@ import {
   type OrderItem,
 } from "@/pages/dashboard/account-order-dialog";
 import { PrivacyAmount } from "@wealthfolio/ui";
-import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
+import { Card } from "@wealthfolio/ui/components/ui/card";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 
@@ -59,9 +59,9 @@ interface AccountRow {
   groupKey?: string;
 }
 
-const tileClassName = "size-9 rounded-[min(0.75rem,var(--card-radius))] [&_svg]:size-4.5";
+const tileClassName = "size-9 rounded-(--control-radius) [&_svg]:size-4.5";
 const rowClassName =
-  "flex w-full items-center justify-between gap-3 px-4 py-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-5 md:py-4";
+  "hover:bg-muted/60 -mx-2 flex w-[calc(100%+1rem)] max-w-none! items-center justify-between gap-3 rounded-(--control-radius) px-2 py-3.5 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** The cards and bank accounts Spending tracks, with what each one owes or holds. */
 export function SpendingAccounts() {
@@ -86,7 +86,7 @@ export function SpendingAccounts() {
     "spending-accounts-group-sort-by",
     "value",
   );
-  const [showIcons, setShowIcons] = usePersistentState("spending-accounts-show-icons", true);
+  const [showIcons, setShowIcons] = usePersistentState("spending-accounts-show-icons", false);
   const [openGroups, setOpenGroups] = usePersistentState<string[]>(
     "spending-accounts-open-groups",
     [],
@@ -275,10 +275,7 @@ export function SpendingAccounts() {
   );
 
   const accountLink = (account: Account) => (
-    <Link
-      to={`/accounts/${account.id}`}
-      className={cn(rowClassName, "hover:bg-muted/40 transition-colors")}
-    >
+    <Link to={`/accounts/${account.id}`} className={rowClassName}>
       {showIcons && (
         <AccountTypeIconTile
           accountType={account.accountType}
@@ -351,32 +348,25 @@ export function SpendingAccounts() {
           </ViewMenu>
         }
       />
-      <div className="space-y-2 md:space-y-3">
+      <Card className={cn(dashboardListClassName, "divide-border divide-y")}>
         {isLoading
           ? [0, 1].map((index) => (
-              <div key={index} className={cn(cardSurfaceClassName, rowClassName)}>
+              <div key={index} className="flex items-center gap-3 py-3.5">
                 {showIcons && <Skeleton className={cn(tileClassName, "shrink-0")} />}
                 <Skeleton className="h-10 flex-1" />
               </div>
             ))
           : rows.map((row) => {
               if (!row.isGroup) {
-                return (
-                  <div key={row.key} className={cn(cardSurfaceClassName, "overflow-hidden")}>
-                    {accountLink(row.accounts[0])}
-                  </div>
-                );
+                return <div key={row.key}>{accountLink(row.accounts[0])}</div>;
               }
               const isOpen = openGroups.includes(row.key);
               return (
-                <div key={row.key} className={cn(cardSurfaceClassName, "overflow-hidden")}>
+                <div key={row.key}>
                   <button
                     type="button"
                     aria-expanded={isOpen}
-                    className={cn(
-                      rowClassName,
-                      "hover:bg-muted/40 cursor-pointer transition-colors",
-                    )}
+                    className={cn(rowClassName, "cursor-pointer")}
                     onClick={() =>
                       setOpenGroups(
                         isOpen
@@ -399,7 +389,7 @@ export function SpendingAccounts() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="divide-border/50 border-border/50 divide-y border-t">
+                    <div className="divide-border border-border ms-4 divide-y border-t">
                       {row.accounts.map((account) => (
                         <div key={account.id}>{accountLink(account)}</div>
                       ))}
@@ -408,7 +398,7 @@ export function SpendingAccounts() {
                 </div>
               );
             })}
-      </div>
+      </Card>
       {reordering === "accounts" && (
         <AccountOrderDialog
           accounts={accountsToReorder()}

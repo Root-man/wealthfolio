@@ -278,7 +278,7 @@ const AccountMetrics: React.FC<AccountMetricsProps> = ({
                   </span>
                 ) : (
                   <ExpandablePercent value={performanceReturn} signDisplay="exceptZero">
-                    <GainPercent value={performanceReturn} variant="badge" className="text-xs" />
+                    <GainPercent value={performanceReturn} className="text-xs" />
                   </ExpandablePercent>
                 )}
               </span>

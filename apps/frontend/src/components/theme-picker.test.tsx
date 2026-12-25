@@ -116,6 +116,7 @@ describe("ThemePicker", () => {
     );
     expect(fonts).toEqual({
       classic: "font-mono",
+      statement: "font-sans",
       ember: "font-serif",
       signature: "font-sans",
       cupertino: "font-sans",

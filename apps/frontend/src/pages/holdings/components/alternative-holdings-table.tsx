@@ -36,11 +36,7 @@ import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import {
-  HOLDINGS_TABLE_DENSITY,
-  PERCENT_BADGE,
-  ROW_ACTIONS_TRIGGER,
-} from "./holdings-table-styles";
+import { HOLDINGS_TABLE_DENSITY, PERCENT_LINE, ROW_ACTIONS_TRIGGER } from "./holdings-table-styles";
 
 interface AlternativeHoldingsTableProps {
   holdings: AlternativeAssetHolding[];
@@ -195,8 +191,7 @@ export function AlternativeHoldingsTable({
               <GainPercent
                 value={gainPct}
                 animated={false}
-                variant="badge"
-                className={PERCENT_BADGE}
+                className={PERCENT_LINE}
                 invertColor={isLiability}
               />
             </div>

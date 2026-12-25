@@ -486,6 +486,7 @@ describe("AccountsSummary", () => {
       const user = userEvent.setup();
       mockInstitutionNames.set("bank-a", "Alpha Bank").set("bank-b", "Beta Bank");
       const { unmount } = view();
+      await user.click(screen.getByRole("switch", { name: "Show logos and icons" }));
       expect(rowNames()).toEqual(["Retirement", "Wallet", "Cash"]);
       expect(option("Account group")).toHaveAttribute("aria-pressed", "true");
 
@@ -517,6 +518,7 @@ describe("AccountsSummary", () => {
         const user = userEvent.setup();
         mockBrokerLogos.set("bank-a", "https://logos.test/a.png");
         const { container } = view();
+        await user.click(screen.getByRole("switch", { name: "Show logos and icons" }));
         const logos = () =>
           [...container.querySelectorAll("img")].map((image) => image.getAttribute("src"));
         // Cash; the group has its own icon, and Wallet has no institution.
@@ -644,16 +646,15 @@ describe("AccountsSummary", () => {
       expect(sortOption("Sort by", "Total Value")).toHaveAttribute("aria-pressed", "true");
     });
 
-    it("hides the logos and icons when switched off, and remembers it", async () => {
+    it("shows the logos and icons when switched on, and remembers it", async () => {
       const user = userEvent.setup();
       const { unmount } = view();
-      expect(screen.getAllByText("group-icon")).not.toHaveLength(0);
-      await user.click(screen.getByRole("switch", { name: "Show logos and icons" }));
       expect(screen.queryByText("group-icon")).toBeNull();
-      expect(screen.getByText("Retirement")).toBeInTheDocument();
+      await user.click(screen.getByRole("switch", { name: "Show logos and icons" }));
+      expect(screen.getAllByText("group-icon")).not.toHaveLength(0);
       unmount();
       view();
-      expect(screen.queryByText("group-icon")).toBeNull();
+      expect(screen.getAllByText("group-icon")).not.toHaveLength(0);
     });
 
     it("saves a new order for every visible account, keeps hidden ones in place, and shows it", async () => {

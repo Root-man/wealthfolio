@@ -30,6 +30,7 @@ export const baseTheme = "classic";
 export const themeOrder = [
   "signature",
   "classic",
+  "statement",
   "ember",
   "cupertino",
   "newspaper",
@@ -86,7 +87,13 @@ const fontGenerics = {
 // Fonts the app ships (globals.css). None has Arabic letters, so they may come
 // before "Rubik Arabic"; any other family could draw Arabic itself, or is a
 // system font that would, so Rubik must come first.
-const bundledFonts = ['"Inter Variable"', '"Inter"', '"Merriweather"', '"JetBrains Mono"'];
+const bundledFonts = [
+  '"Inter Variable"',
+  '"Inter"',
+  '"Source Sans 3 Variable"',
+  '"Merriweather"',
+  '"JetBrains Mono"',
+];
 const arabicFont = '"Rubik Arabic"';
 
 // Theme files hold custom properties on :root and .dark, and element defaults

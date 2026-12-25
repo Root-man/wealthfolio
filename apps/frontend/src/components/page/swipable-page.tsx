@@ -9,6 +9,7 @@ import { useSearchParams } from "react-router-dom";
 export interface SwipablePageView {
   value: string;
   label: string;
+  /** Drawn on phones, where only the selected view shows its label. */
   icon?: Icon;
   content: React.ReactNode;
   /** Optional actions to display in the header when this view is active */
@@ -52,10 +53,9 @@ function NavigationPills({
   const layoutId = React.useId();
 
   return (
-    <nav className="bg-muted/60 inline-flex items-center rounded-(--segmented-radius) p-1">
+    <nav className="inline-flex items-center rounded-(--segmented-radius) bg-(--segmented-track)/60 p-1">
       {views.map((view) => {
         const isActive = currentView === view.value;
-        const IconComponent = view.icon;
 
         return (
           <button
@@ -63,7 +63,7 @@ function NavigationPills({
             type="button"
             onClick={() => onViewChange(view.value)}
             className={cn(
-              "rounded-(--segmented-radius) relative flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm font-medium transition-colors duration-200",
+              "rounded-(--segmented-radius) relative flex cursor-pointer items-center px-3 py-1.5 text-sm font-medium transition-colors duration-200",
               "focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-2",
               isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground/80",
             )}
@@ -82,10 +82,7 @@ function NavigationPills({
                 }}
               />
             )}
-            <span className="relative z-10 flex items-center gap-2">
-              {IconComponent && <IconComponent className="size-4" />}
-              <span>{view.label}</span>
-            </span>
+            <span className="relative z-10">{view.label}</span>
           </button>
         );
       })}
@@ -120,7 +117,7 @@ function MobileNavigation({
     <div
       ref={navigationRef}
       className={cn(
-        "bg-muted/50 rounded-(--segmented-radius) mx-auto inline-flex w-max max-w-full! items-center gap-0.5 overflow-x-auto overscroll-x-contain p-1 backdrop-blur-sm",
+        "bg-(--segmented-track)/50 rounded-(--segmented-radius) mx-auto inline-flex w-max max-w-full! items-center gap-0.5 overflow-x-auto overscroll-x-contain p-1 backdrop-blur-sm",
       )}
       data-no-swipe-drag
     >
@@ -325,9 +322,8 @@ export function SwipablePage({
                   content: (
                     <div
                       className={cn(
-                        // Without padding, a view paints its own background (the dashboard's
-                        // wash) and keeps its own nav clearance: stretch it to fill the pane,
-                        // so no plain band shows below it.
+                        // Without padding, a view keeps its own nav clearance: stretch it to
+                        // fill the pane.
                         withPadding ? "p-2" : "flex min-h-full flex-col [&>*]:grow",
                         "pt-[var(--page-header-height,0px)]",
                         withMobileNavOffset && "pb-[var(--mobile-nav-total-offset)]",

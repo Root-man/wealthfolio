@@ -270,7 +270,7 @@ const AssetDetailCard: React.FC<AssetDetailProps> = ({ assetData, className }) =
                         )}
                         {percent != null && (
                           <ExpandablePercent value={percent} signDisplay="exceptZero">
-                            <GainPercent variant="badge" value={percent} className="text-xs" />
+                            <GainPercent value={percent} className="text-xs" />
                           </ExpandablePercent>
                         )}
                       </>

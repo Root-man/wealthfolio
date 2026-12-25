@@ -43,7 +43,6 @@ import {
   investmentAllocation,
   isPlainPercent,
   parseHistory,
-  themeColorTint,
   toneClass,
   type ParsedNetWorth,
   type SelectedCategory,
@@ -276,7 +275,7 @@ export function NetWorthContent() {
               data-testid="dashboard-period-header"
             >
               <div
-                className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+                className="text-muted-foreground text-sm font-medium"
                 data-testid="dashboard-period-caption"
               >
                 {t("dashboard:tabs.net_worth")} · {localizedPeriodLabel}
@@ -317,7 +316,7 @@ export function NetWorthContent() {
               ) : (
                 <>
                   <GainAmount
-                    className="lg:text-md text-sm font-light"
+                    className="lg:text-md text-sm"
                     value={netWorthChange.amount}
                     currency={currency}
                     displayCurrency={false}
@@ -327,14 +326,12 @@ export function NetWorthContent() {
                       <div className="border-secondary my-1 border-e pe-2" />
                       {isPlainPercent(netWorthChange.percent) ? (
                         <GainPercent
-                          className="lg:text-md text-sm font-light"
+                          className="lg:text-md text-sm"
                           value={netWorthChange.percent}
                           animated={true}
                         />
                       ) : (
-                        <span
-                          className={`lg:text-md text-sm font-light ${toneClass(netWorthChange.amount)}`}
-                        >
+                        <span className={`lg:text-md text-sm ${toneClass(netWorthChange.amount)}`}>
                           {formatChangePercent(
                             netWorthChange,
                             t("insights:networth.breakdown_table.new"),
@@ -347,7 +344,7 @@ export function NetWorthContent() {
                 </>
               )}
               {period.isHistorical && (
-                <span className="text-muted-foreground text-sm font-light">
+                <span className="text-muted-foreground text-sm">
                   {t("insights:networth.breakdown_table.change_over", {
                     period: localizedPeriodLabel,
                   })}
@@ -358,13 +355,7 @@ export function NetWorthContent() {
         </div>
       </div>
 
-      {/* Wrapper: chart + content with continuous gradient */}
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: `linear-gradient(to top, ${themeColorTint(30)}, ${themeColorTint(15)} 50%, transparent 100%)`,
-        }}
-      >
+      <div className="flex grow flex-col">
         {/* Chart section */}
         <div className="h-70">
           {isHistoryLoading ? (
@@ -372,7 +363,9 @@ export function NetWorthContent() {
               <Skeleton className="h-full w-full" />
             </div>
           ) : historyData && historyData.length > 0 ? (
-            <NetWorthChart data={historyData} isLoading={isHistoryLoading} />
+            <div className="h-full px-4 md:px-6 lg:px-8">
+              <NetWorthChart data={historyData} isLoading={isHistoryLoading} />
+            </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center">
               <Icons.TrendingUp className="text-muted-foreground/30 mb-3 h-12 w-12" />

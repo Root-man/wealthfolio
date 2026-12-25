@@ -342,8 +342,6 @@ async function checkWorksheetPreview(page: Page, region: "US" | "ES") {
     // 1024 px with the sidebar open it is within a few pixels of that under any font
     // (586 px with Sans, 567 px with Mono), so check the narrow layout clearly below it.
     await page.setViewportSize({ width: 960, height: 768 });
-    const expandSidebar = page.getByRole("button", { name: "Expand Sidebar", exact: true });
-    await expandSidebar.click();
     await expect(page.getByRole("button", { name: "Collapse Sidebar", exact: true })).toBeVisible();
     await expect
       .poll(async () => {
@@ -358,7 +356,6 @@ async function checkWorksheetPreview(page: Page, region: "US" | "ES") {
       path: `test-results/worksheet-header-narrow-${dir}.png`,
       fullPage: true,
     });
-    await page.getByRole("button", { name: "Collapse Sidebar", exact: true }).click();
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.getByRole("button", { name: "Next: Review" }).click();
     await expect(page.getByRole("button", { name: "Export CSV" })).toBeDisabled();

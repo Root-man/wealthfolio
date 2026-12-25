@@ -24,11 +24,7 @@ import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { TickerAvatar } from "@/components/ticker-avatar";
 import { HoldingPerformanceHint } from "@/components/holding-performance-hint";
 import { HoldingPerformancePercent } from "@/components/holding-performance-percent";
-import {
-  HOLDINGS_TABLE_DENSITY,
-  PERCENT_BADGE,
-  ROW_ACTIONS_TRIGGER,
-} from "./holdings-table-styles";
+import { HOLDINGS_TABLE_DENSITY, PERCENT_LINE, ROW_ACTIONS_TRIGGER } from "./holdings-table-styles";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import { HoldingType } from "@/lib/constants";
 import {
@@ -404,7 +400,7 @@ function totalColumn(
               colorFormat={true}
               isHidden={isHidden}
             />
-            <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percent} />
+            <HoldingPerformancePercent className={PERCENT_LINE} value={percent} />
           </div>
         </HoldingPerformanceHint>
       );
@@ -664,11 +660,7 @@ const getColumns = (
           {percentage == null ? (
             <span className="text-muted-foreground">—</span>
           ) : (
-            <HoldingPerformancePercent
-              variant="badge"
-              className={PERCENT_BADGE}
-              value={percentage}
-            />
+            <HoldingPerformancePercent className={PERCENT_LINE} value={percentage} />
           )}
         </div>
       );
@@ -766,11 +758,7 @@ const getColumns = (
           ) : (
             <PriceDisplay value={price} currency={currency} />
           )}
-          <HoldingPerformancePercent
-            variant="badge"
-            className={PERCENT_BADGE}
-            value={holding.dayChangePct}
-          />
+          <HoldingPerformancePercent className={PERCENT_LINE} value={holding.dayChangePct} />
         </div>
       );
     },
@@ -957,11 +945,7 @@ const getColumns = (
       return (
         <div className="flex min-h-10 flex-col items-end justify-center px-4">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
-          <GainPercent
-            variant="badge"
-            className={PERCENT_BADGE}
-            value={holding.dayChangePct || 0}
-          />
+          <GainPercent className={PERCENT_LINE} value={holding.dayChangePct || 0} />
         </div>
       );
     },
@@ -1002,7 +986,7 @@ const getColumns = (
       return (
         <div className="flex min-h-10 flex-col items-end justify-center px-4">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
-          <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
+          <HoldingPerformancePercent className={PERCENT_LINE} value={percentage} />
         </div>
       );
     },
@@ -1041,7 +1025,7 @@ const getColumns = (
       return (
         <div className="flex min-h-10 flex-col items-end justify-center px-4">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
-          <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
+          <HoldingPerformancePercent className={PERCENT_LINE} value={percentage} />
         </div>
       );
     },

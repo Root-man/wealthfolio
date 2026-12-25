@@ -79,7 +79,7 @@ import {
   INSIGHTS_PERIOD_STORAGE_KEY,
   SPENDING_INTERVAL_STORAGE_KEY,
 } from "../lib/period-preferences";
-import { SPENDING_THEME, themeBg, type Palette } from "../lib/theme";
+import { SPENDING_THEME, type Palette } from "../lib/theme";
 import {
   addCalendarDays,
   addCalendarMonths,
@@ -1131,7 +1131,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
               data-testid="dashboard-period-header"
             >
               <div
-                className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+                className="text-muted-foreground text-sm font-medium"
                 data-testid="dashboard-period-caption"
               >
                 {t("spending:tabContent.spentLabel")}
@@ -1193,12 +1193,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
         </div>
       </div>
 
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: `linear-gradient(to top, ${themeBg(theme, 0.3)}, ${themeBg(theme, 0.15)} 50%, transparent 100%)`,
-        }}
-      >
+      <div className="flex grow flex-col">
         {showComparison && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2 md:px-6 lg:px-8">
             <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs">

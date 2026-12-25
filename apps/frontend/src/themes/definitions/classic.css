@@ -71,7 +71,9 @@
   --switch-thumb: var(--background);
   --switch-thumb-size: 1.25rem;
   --switch-thumb-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  /* The segmented control's thumb. */
+  /* Segmented controls and page tabs: the track, and the thumb on the selected one. */
+  --segmented-track: var(--muted);
+  --segmented-track-secondary: var(--secondary);
   --segmented-thumb: var(--background);
   --segmented-thumb-image: none;
   --segmented-thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);

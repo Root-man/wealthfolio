@@ -22,7 +22,7 @@ export function SpendingDeltaLine({ delta, currency, deltaPct }: SpendingDeltaLi
 
   if (Math.abs(delta) < 1) {
     return (
-      <span className="text-muted-foreground lg:text-md text-sm font-light">
+      <span className="text-muted-foreground lg:text-md text-sm">
         {t("spending:tabContent.aboutSame")}
       </span>
     );
@@ -32,7 +32,7 @@ export function SpendingDeltaLine({ delta, currency, deltaPct }: SpendingDeltaLi
     // `contents`: the parts stay items of the row the line sits in.
     <div className="contents [--gain:var(--success)] [--loss:var(--destructive)]">
       <GainAmount
-        className="lg:text-md text-sm font-light"
+        className="lg:text-md text-sm"
         value={delta}
         currency={currency}
         displayCurrency={false}
@@ -43,7 +43,7 @@ export function SpendingDeltaLine({ delta, currency, deltaPct }: SpendingDeltaLi
           <div className="border-secondary my-1 self-stretch border-e pe-2" />
           <ExpandablePercent value={deltaPct} signDisplay="exceptZero">
             <GainPercent
-              className="lg:text-md text-sm font-light"
+              className="lg:text-md text-sm"
               value={deltaPct}
               animated={true}
               invertColor
@@ -51,7 +51,7 @@ export function SpendingDeltaLine({ delta, currency, deltaPct }: SpendingDeltaLi
           </ExpandablePercent>
         </>
       )}
-      <span className="lg:text-md text-muted-foreground ms-1 text-sm font-light">
+      <span className="lg:text-md text-muted-foreground ms-1 text-sm">
         {t("spending:tabContent.fromPriorPeriod")}
       </span>
     </div>

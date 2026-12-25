@@ -213,8 +213,6 @@ export function DashboardContent({
     [selectedInterval],
   );
 
-  const isNegative = totalValue < 0;
-
   return (
     <div className="flex min-h-full flex-col">
       <div className="px-4 pt-2 pb-6 md:px-6 md:pb-2 lg:px-8">
@@ -229,7 +227,7 @@ export function DashboardContent({
             data-testid="dashboard-period-header"
           >
             <div
-              className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+              className="text-muted-foreground text-sm font-medium"
               data-testid="dashboard-period-caption"
             >
               {t("dashboard:tabs.investments")} · {period.label}
@@ -267,12 +265,12 @@ export function DashboardContent({
             ) : (
               <>
                 {gainLossAmount == null ? (
-                  <span className="text-muted-foreground lg:text-md text-sm font-light">
+                  <span className="text-muted-foreground lg:text-md text-sm">
                     {t("performance:not_available")}
                   </span>
                 ) : (
                   <GainAmount
-                    className="lg:text-md text-sm font-light"
+                    className="lg:text-md text-sm"
                     value={gainLossAmount}
                     currency={baseCurrency}
                     displayCurrency={false}
@@ -282,14 +280,14 @@ export function DashboardContent({
                 <div className="border-secondary my-1 self-stretch border-e pe-2" />
                 <ReturnPercent
                   result={hasIncompletePeriod ? null : portfolioPerformance}
-                  className="lg:text-md text-sm font-light"
-                  unavailableClassName="lg:text-md text-sm font-light"
+                  className="lg:text-md text-sm"
+                  unavailableClassName="lg:text-md text-sm"
                   animated={true}
                 />
               </>
             )}
             {period.isHistorical && (
-              <span className="text-muted-foreground text-sm font-light">
+              <span className="text-muted-foreground text-sm">
                 {t("common:periodReturn", { period: period.label })}
               </span>
             )}
@@ -304,17 +302,10 @@ export function DashboardContent({
         </div>
       </div>
 
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: isNegative
-            ? `linear-gradient(to top, color-mix(in srgb, var(--loss) 30%, transparent), color-mix(in srgb, var(--loss) 15%, transparent) 50%, transparent 100%)`
-            : `linear-gradient(to top, color-mix(in srgb, var(--investments) 30%, transparent), color-mix(in srgb, var(--investments) 15%, transparent) 50%, transparent 100%)`,
-        }}
-      >
+      <div className="flex grow flex-col">
         <div className="h-70">
           {/* The chart draws nothing while an empty period loads; keep its place. */}
-          <div className="h-full">
+          <div className="h-full px-4 md:px-6 lg:px-8">
             <HistoryChart
               data={chartData}
               isLoading={isValuationHistoryLoading}

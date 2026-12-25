@@ -1,14 +1,15 @@
 import { useHapticFeedback } from "@/hooks";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
+import { useHistoryChartAxes } from "@/components/history-chart-axes";
 import { useIsMobileViewport, useViewportBelow } from "@/hooks/use-platform";
 import type { NetWorthHistoryPoint } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
-import { AmountDisplay, useAmountFormatting, useDateFormatting } from "@wealthfolio/ui";
+import { AmountDisplay, useDateFormatting } from "@wealthfolio/ui";
 import { ChartConfig, ChartContainer } from "@wealthfolio/ui/components/ui/chart";
 import type { TFunction } from "i18next";
-import { useId, useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Area, AreaChart, ReferenceLine, Tooltip, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import type { MouseHandlerDataParam } from "recharts/types/synchronisation/types";
 import { THEME_COLOR } from "./components/utils";
 
@@ -127,7 +128,6 @@ interface NetWorthChartProps {
 export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
   const { t } = useTranslation();
   const { triggerHaptic } = useHapticFeedback();
-  const { formatAmount } = useAmountFormatting();
   const { isBalanceHidden } = useBalancePrivacy();
   const isMobile = useIsMobileViewport();
   // globals.css clips flex overflow through 1024px; useViewportBelow is exclusive.
@@ -135,8 +135,6 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
   const isTouchScrubbingRef = useRef(false);
   const lastHapticLabelRef = useRef<string | number | undefined>(undefined);
   const lastHapticAtRef = useRef(0);
-  const id = useId();
-  const fillGradientId = `nwFill-${id}`;
 
   const chartData = transformData(data);
 
@@ -150,13 +148,21 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
     chartData.some((point) => point.netWorth !== null && point.netWorth < 0) &&
     chartData.some((point) => point.netWorth !== null && point.netWorth > 0);
 
+  const known = chartData.flatMap(({ netWorth }) => (netWorth === null ? [] : [netWorth]));
+  // Not Math.min(...known): a long history can exceed the engine's argument limit.
+  const low = known.reduce((min, value) => Math.min(min, value), known[0] ?? 0);
+  const high = known.reduce((max, value) => Math.max(max, value), known[0] ?? 0);
+  const padding = low === high ? Math.max(Math.abs(low) * 0.02, 1) : (high - low) * 0.06;
+  const domain: [number, number] = [low - padding, high + padding];
+  const axes = useHistoryChartAxes({
+    dates: chartData.map(({ date }) => date),
+    domain,
+    currency: chartData[0]?.currency ?? "",
+  });
+
   if (isLoading || chartData.length === 0) {
     return null;
   }
-
-  const firstValue = chartData.find((point) => point.netWorth !== null)?.netWorth ?? 0;
-  const isFlat = chartData.every((point) => point.netWorth === firstValue);
-  const flatPadding = Math.max(Math.abs(firstValue) * 0.02, 1);
 
   const maybeTriggerScrubHaptic = (chartState: MouseHandlerDataParam) => {
     if (!isMobile || !isTouchScrubbingRef.current || !chartState.isTooltipActive) {
@@ -188,7 +194,8 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
       <AreaChart
         data={chartData}
         margin={{
-          top: 0,
+          // Room for the upper half of a label on the top rule.
+          top: 8,
           right: 0,
           left: 0,
           bottom: 0,
@@ -201,13 +208,6 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
         onTouchMove={maybeTriggerScrubHaptic}
         onTouchEnd={resetTouchScrubState}
       >
-        <defs>
-          <linearGradient id={fillGradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={THEME_COLOR} stopOpacity={0.2} />
-            <stop offset="70%" stopColor={THEME_COLOR} stopOpacity={0.12} />
-            <stop offset="100%" stopColor={THEME_COLOR} stopOpacity={0} />
-          </linearGradient>
-        </defs>
         <Tooltip
           position={keepTooltipInside ? { y: 60 } : { y: -20 }}
           content={(props) => (
@@ -218,28 +218,20 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
             />
           )}
         />
-        <YAxis
-          hide
-          type="number"
-          domain={
-            isFlat
-              ? [firstValue - flatPadding, firstValue + flatPadding]
-              : [(dataMin: number) => dataMin - Math.abs(dataMin) * 0.02, "auto"]
-          }
-        />
+        <CartesianGrid {...axes.grid} />
+        <XAxis {...axes.x} dataKey="date" type="category" />
+        <YAxis {...axes.y} type="number" domain={domain} />
 
-        {/* Net Worth (main filled area) */}
         <Area
           animationDuration={300}
           animationEasing="ease-out"
           connectNulls={false}
           type="linear"
           dataKey="netWorth"
-          baseValue="dataMin"
           stroke={THEME_COLOR}
           strokeLinejoin="round"
-          fillOpacity={1}
-          fill={`url(#${fillGradientId})`}
+          strokeWidth={1.75}
+          fill="none"
         />
         {crossesZero && (
           <ReferenceLine
@@ -247,12 +239,6 @@ export function NetWorthChart({ data, isLoading }: NetWorthChartProps) {
             stroke="var(--muted-foreground)"
             strokeOpacity={0.4}
             strokeDasharray="4 4"
-            label={{
-              value: formatAmount(0, chartData[0].currency),
-              position: "insideTopLeft",
-              fill: "var(--muted-foreground)",
-              fontSize: "0.6875rem",
-            }}
           />
         )}
       </AreaChart>

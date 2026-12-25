@@ -2,6 +2,7 @@ import { isWeb } from "@/adapters";
 import { isAppleDevice } from "@/lib/device-utils";
 import { useAuth } from "@/context/auth-context";
 import { ProfileMenu } from "@/features/profiles/profile-menu";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -28,7 +29,11 @@ const modKey = isAppleDevice() ? "⌘" : "Ctrl";
 
 export function AppSidebar({ navigation }: AppSidebarProps) {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState(true);
+  // Labels show unless the window is too narrow to spare the room; the user's choice is kept.
+  const [collapsed, setCollapsed] = usePersistentState(
+    "sidebar-collapsed",
+    window.innerWidth < 1024,
+  );
   const { logout, requiresAuth } = useAuth();
   const addonMenuItems = navigation?.addonMenuItems ?? navigation?.addons ?? [];
 
@@ -110,7 +115,7 @@ export function AppSidebar({ navigation }: AppSidebarProps) {
                     "text-foreground [&_svg]:size-5! mb-4 h-12 transition-all duration-300 motion-reduce:transition-colors",
                     collapsed
                       ? "justify-center rounded-md"
-                      : "bg-muted/50 hover:bg-muted/80 justify-start rounded-full px-4 shadow-none",
+                      : "bg-muted/50 hover:bg-muted/80 justify-start rounded-md px-4 shadow-none",
                   )}
                   title={t("common:layout.search_shortcut", { shortcut: `${modKey}+K` })}
                 >

@@ -107,7 +107,7 @@ export function CreditCardOverview({
         <PrivacyToggle />
       </CardHeader>
       <CardContent className="p-0">
-        <div className="h-56 w-full md:h-72">
+        <div className="flex h-64 w-full flex-col gap-2 px-4 pb-4 md:h-80">
           <HistoryChart
             data={chartData}
             isLoading={false}
@@ -117,7 +117,7 @@ export function CreditCardOverview({
             hideNetContribution
           />
           <IntervalSelector
-            className="relative start-0 end-0 bottom-10 z-10"
+            className="shrink-0"
             onIntervalSelect={onIntervalSelect}
             isLoading={isLoading}
             value={interval}

@@ -49,9 +49,13 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@wealthfolio/ui/components/ui/alert";
-import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
+import { Card } from "@wealthfolio/ui/components/ui/card";
 import { statusSurfaceVariants } from "@wealthfolio/ui/components/ui/status-surface";
-import { DashboardSectionHeader } from "@/components/dashboard-section";
+import {
+  DashboardSectionHeader,
+  dashboardListClassName,
+  dashboardRowClassName,
+} from "@/components/dashboard-section";
 import { cn } from "@/lib/utils";
 import { AccountOrderDialog, OrderDialog, type OrderItem } from "./account-order-dialog";
 
@@ -244,9 +248,17 @@ const AccountSummarySkeleton = ({ showIcon }: { showIcon: boolean }) => (
   </div>
 );
 
-const tileClassName = "size-9 rounded-[min(0.75rem,var(--card-radius))] [&_svg]:size-4.5";
+const tileClassName = "size-9 rounded-(--control-radius) [&_svg]:size-4.5";
 
-// Keep account cards free of backdrop filters: WebKitGTK 2.54.1 can hang
+/** One list with a rule between rows. */
+const listClassName = cn(dashboardListClassName, "divide-border divide-y");
+
+const rowClassName = cn(
+  dashboardRowClassName,
+  "hover:bg-muted/60 flex cursor-pointer items-center justify-between gap-3 rounded-(--control-radius) transition-colors duration-150",
+);
+
+// Keep account rows free of backdrop filters: WebKitGTK 2.54.1 can hang
 // as their count grows (https://bugs.webkit.org/show_bug.cgi?id=327701).
 const AccountSummaryComponent = React.memo(
   ({
@@ -274,30 +286,9 @@ const AccountSummaryComponent = React.memo(
       displayInAccountCurrency || (item.displayInAccountCurrency && Boolean(item.accountCurrency));
 
     if (isLoadingValuation) {
-      const skeletonContent = <AccountSummarySkeleton showIcon={showIcon} />;
-
-      if (isNested) {
-        return (
-          <div className="flex w-full items-center justify-between gap-3">{skeletonContent}</div>
-        );
-      }
-
-      if (isGroup) {
-        return (
-          <div className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 md:px-5 md:py-4">
-            {skeletonContent}
-          </div>
-        );
-      }
-
       return (
-        <div
-          className={cn(
-            cardSurfaceClassName,
-            "flex w-full items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4",
-          )}
-        >
-          {skeletonContent}
+        <div className="py-3.5">
+          <AccountSummarySkeleton showIcon={showIcon} />
         </div>
       );
     }
@@ -503,49 +494,21 @@ const AccountSummaryComponent = React.memo(
 
     if (isGroup) {
       return (
-        <div
-          onClick={onToggle}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-4 py-3 transition-colors duration-150 md:px-5 md:py-4"
-        >
+        <div onClick={onToggle} className={rowClassName}>
           {content}
         </div>
       );
     }
 
-    if (!isLoadingValuation && accountId) {
-      if (isNested) {
-        return (
-          <Link
-            to={`/accounts/${accountId}`}
-            className="flex w-full cursor-pointer items-center justify-between gap-3"
-          >
-            {content}
-          </Link>
-        );
-      }
+    if (accountId) {
       return (
-        <Link
-          to={`/accounts/${accountId}`}
-          className={cn(
-            cardSurfaceClassName,
-            "flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-all duration-150 hover:shadow-md md:px-5 md:py-4",
-          )}
-        >
+        <Link to={`/accounts/${accountId}`} className={rowClassName}>
           {content}
         </Link>
       );
     }
 
-    return (
-      <div
-        className={cn(
-          cardSurfaceClassName,
-          "flex w-full items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4",
-        )}
-      >
-        {content}
-      </div>
-    );
+    return <div className="flex items-center justify-between gap-3 py-3.5">{content}</div>;
   },
 );
 AccountSummaryComponent.displayName = "AccountSummaryComponent";
@@ -571,7 +534,7 @@ export const AccountsSummary = React.memo(
       "dashboard-accounts-group-by",
       "group",
     );
-    const [showIcons, setShowIcons] = usePersistentState("dashboard-accounts-show-icons", true);
+    const [showIcons, setShowIcons] = usePersistentState("dashboard-accounts-show-icons", false);
     const [sorting, setSorting] = usePersistentState<AccountSorting>(
       "dashboard-accounts-sort-by",
       "value",
@@ -765,14 +728,15 @@ export const AccountsSummary = React.memo(
 
     const renderedContent = useMemo(() => {
       if (isLoadingAccounts || isLoadingInstitutions) {
-        return Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={`skeleton-${index}`}
-            className={cn(cardSurfaceClassName, "px-4 py-3 md:px-5 md:py-4")}
-          >
-            <AccountSummarySkeleton showIcon={showIcons} />
-          </div>
-        ));
+        return (
+          <Card className={listClassName}>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={`skeleton-${index}`} className="py-3.5">
+                <AccountSummarySkeleton showIcon={showIcons} />
+              </div>
+            ))}
+          </Card>
+        );
       }
 
       if (isErrorAccounts) {
@@ -881,60 +845,52 @@ export const AccountsSummary = React.memo(
       // Groups come first, then the accounts that stand on their own.
       const rows = [...groupRows.sort(compareGroups), ...standaloneRows.sort(compareRows)];
 
-      return rows.map((row) => {
+      const listRows = rows.map((row) => {
         const { groupKey } = row;
         if (!groupKey) {
           return (
-            <AccountSummaryComponent
-              showIcon={showIcons}
-              key={row.accountId}
-              item={row}
-              isLoadingValuation={isLoadingCurrentValuations}
-              isLoadingPerformance={isLoadingPerformance}
-              displayInAccountCurrency={row.accountCurrency !== row.baseCurrency}
-            />
+            <div key={row.accountId}>
+              <AccountSummaryComponent
+                showIcon={showIcons}
+                item={row}
+                isLoadingValuation={isLoadingCurrentValuations}
+                isLoadingPerformance={isLoadingPerformance}
+                displayInAccountCurrency={row.accountCurrency !== row.baseCurrency}
+              />
+            </div>
           );
         }
         const isExpanded = expandedGroups[groupKey];
         return (
-          <div
-            key={groupKey}
-            className={cn(
-              cardSurfaceClassName,
-              "overflow-hidden transition-shadow duration-150 hover:shadow-md",
-            )}
-          >
-            <div className="cursor-pointer">
-              <AccountSummaryComponent
-                showIcon={showIcons}
-                item={row}
-                isExpanded={isExpanded}
-                onToggle={() => toggleGroup(groupKey)}
-                isLoadingValuation={isLoadingCurrentValuations}
-                isLoadingPerformance={isLoadingPerformanceQueries}
-              />
-            </div>
+          <div key={groupKey}>
+            <AccountSummaryComponent
+              showIcon={showIcons}
+              item={row}
+              isExpanded={isExpanded}
+              onToggle={() => toggleGroup(groupKey)}
+              isLoadingValuation={isLoadingCurrentValuations}
+              isLoadingPerformance={isLoadingPerformanceQueries}
+            />
             {isExpanded && (
-              <div className="border-border/50 border-t">
-                <div className="divide-border/50 divide-y">
-                  {row.accounts?.map((account) => (
-                    <div key={account.accountId} className="px-4 py-3 md:px-5 md:py-4">
-                      <AccountSummaryComponent
-                        showIcon={showIcons}
-                        item={account}
-                        isLoadingValuation={isLoadingCurrentValuations}
-                        isLoadingPerformance={isLoadingPerformance}
-                        displayInAccountCurrency={account.accountCurrency !== account.baseCurrency}
-                        isNested
-                      />
-                    </div>
-                  ))}
-                </div>
+              <div className="divide-border border-border ms-4 divide-y border-t">
+                {row.accounts?.map((account) => (
+                  <div key={account.accountId}>
+                    <AccountSummaryComponent
+                      showIcon={showIcons}
+                      item={account}
+                      isLoadingValuation={isLoadingCurrentValuations}
+                      isLoadingPerformance={isLoadingPerformance}
+                      displayInAccountCurrency={account.accountCurrency !== account.baseCurrency}
+                      isNested
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </div>
         );
       });
+      return <Card className={listClassName}>{listRows}</Card>;
     }, [
       combinedAccountViews,
       selectedAccountIds,
@@ -1062,7 +1018,7 @@ export const AccountsSummary = React.memo(
             </AlertDescription>
           </Alert>
         )}
-        <div className="space-y-2 md:space-y-3">{renderedContent}</div>
+        {renderedContent}
         {reordering === "accounts" && (
           <AccountOrderDialog
             accounts={accountsToReorder()}

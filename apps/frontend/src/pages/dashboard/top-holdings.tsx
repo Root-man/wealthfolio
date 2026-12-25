@@ -173,12 +173,7 @@ function HoldingRow({
               displayCurrency={false}
               className="text-sm"
             />
-            {/* The badge variant draws light text; normal matches the amount beside it. */}
-            <HoldingPerformancePercent
-              value={percent}
-              variant="badge"
-              className="min-w-15 justify-center text-center text-sm font-normal"
-            />
+            <HoldingPerformancePercent value={percent} className="text-sm" />
           </div>
         </HoldingPerformanceHint>
       </ItemActions>
@@ -253,7 +248,7 @@ function TopHoldingsSkeleton() {
               <Skeleton className="h-3.5 w-24" />
               <div className="flex items-center gap-2">
                 <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-5 w-15 rounded-md" />
+                <Skeleton className="h-3 w-12" />
               </div>
             </div>
           </div>
