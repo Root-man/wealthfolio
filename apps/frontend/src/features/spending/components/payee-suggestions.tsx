@@ -120,7 +120,7 @@ export function PayeeSuggestionsCallout({
     <>
       {prominent ? (
         <Alert variant="warning" role="status" className={cn("px-3 py-2", className)}>
-          <Icons.Sparkles aria-hidden="true" />
+          <Icons.Store aria-hidden="true" />
           <AlertTitle className="font-normal">{body}</AlertTitle>
           <AlertAction>
             <Button size="sm" onClick={() => setOpen(true)}>

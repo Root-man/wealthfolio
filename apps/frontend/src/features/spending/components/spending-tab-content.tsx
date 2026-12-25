@@ -1067,7 +1067,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
             className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"
             style={{ color: theme.deep }}
           >
-            <Icons.Sparkles className="h-3 w-3" />
+            <Icons.Chat className="h-3 w-3" />
             {t("spending:tabContent.askAiCategorize")}
           </Link>
         ),
@@ -1253,12 +1253,6 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                 barGap={showComparison ? 2 : undefined}
                 margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
               >
-                <defs>
-                  <linearGradient id="spending-bar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={theme.deep} stopOpacity={0.95} />
-                    <stop offset="100%" stopColor={theme.mid} stopOpacity={0.7} />
-                  </linearGradient>
-                </defs>
                 <XAxis
                   dataKey="label"
                   axisLine={false}
@@ -1397,7 +1391,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                   {chartData.map((entry, i) => (
                     <Cell
                       key={`cell-${i}`}
-                      fill={entry.future ? FUTURE_BAR : "url(#spending-bar)"}
+                      fill={entry.future ? FUTURE_BAR : theme.deep}
                       opacity={entry.future ? 0.7 : 1}
                       style={{
                         cursor:

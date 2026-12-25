@@ -511,7 +511,11 @@ export function IssueDetailSheet({
           })
         }
       >
-        {isFixing ? <Spinner className="me-2 h-4 w-4" /> : <Icons.Wand2 className="me-2 h-4 w-4" />}
+        {isFixing ? (
+          <Spinner className="me-2 h-4 w-4" />
+        ) : (
+          <Icons.Wrench className="me-2 h-4 w-4" />
+        )}
         {translateHealthAction(t, action)}
       </Button>
     );
@@ -865,7 +869,7 @@ export function IssueDetailSheet({
               {isFixing ? (
                 <Spinner className="me-2 h-4 w-4" />
               ) : (
-                <Icons.Wand2 className="me-2 h-4 w-4" />
+                <Icons.Wrench className="me-2 h-4 w-4" />
               )}
               {translateHealthAction(t, issue.fixAction)}
             </Button>

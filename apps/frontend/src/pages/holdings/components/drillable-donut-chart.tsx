@@ -8,14 +8,14 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  DonutChart,
   Skeleton,
   Empty,
   EmptyHeader,
   EmptyDescription,
 } from "@wealthfolio/ui";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { AllocationList, AllocationListSkeleton } from "./allocation-list";
 
 interface DrillableDonutChartProps {
   title: string;
@@ -27,7 +27,7 @@ interface DrillableDonutChartProps {
 }
 
 /**
- * A semi-donut chart with drill-down capability.
+ * A taxonomy's categories as a ranked list with drill-down.
  * At root level, shows top-level categories from TaxonomyAllocation.
  * When drilled, shows children from allocation.categories[].children.
  */
@@ -44,7 +44,6 @@ export function DrillableDonutChart({
     () => (sourceAllocation ? localizeAllocation(t, sourceAllocation) : undefined),
     [sourceAllocation, t],
   );
-  const [activeIndex, setActiveIndex] = useState(0);
   const { path, drillDown, navigateTo, isAtRoot } = useDrillDownState();
 
   // Find category by ID from allocation
@@ -63,8 +62,8 @@ export function DrillableDonutChart({
         name: cat.categoryName,
         value: cat.value,
         currency: baseCurrency,
-        color: cat.color,
-      }));
+      }))
+      .sort((a, b) => b.value - a.value);
   }, [allocation, baseCurrency, t]);
 
   // Drilled-down data from allocation.categories[].children
@@ -85,7 +84,6 @@ export function DrillableDonutChart({
         name: child.categoryName,
         value: child.value,
         currency: baseCurrency,
-        color: child.color,
       }))
       .sort((a, b) => b.value - a.value);
   }, [path, allocation, baseCurrency, t]);
@@ -96,45 +94,14 @@ export function DrillableDonutChart({
     navigateTo(0);
   }
 
-  const data = isAtRoot ? rootData : drilledData;
-
-  // The selection points at a category, not at a position — reset it when the categories
-  // change (re-classification, account-scope change) instead of pointing at a new one.
-  const categoryKey = data.map((item) => item.id).join("|");
-  const [renderedCategoryKey, setRenderedCategoryKey] = useState(categoryKey);
-  if (categoryKey !== renderedCategoryKey) {
-    setRenderedCategoryKey(categoryKey);
-    setActiveIndex(0);
-  }
-
-  const handleSectionClick = (
-    _sectionData: { name: string; value: number; currency: string },
-    index: number,
-  ) => {
-    setActiveIndex(index);
-
-    const clickedItem = data[index];
-    if (!clickedItem) return;
-
-    // At root level, check if this category has children to drill into
-    if (isAtRoot) {
-      const category = findCategory(clickedItem.id);
-      if (category?.children && category.children.length > 0) {
-        // Drill down to show children
-        drillDown(clickedItem.id, clickedItem.name);
-        setActiveIndex(0);
-        return;
-      }
-    }
-
-    // No children or already drilled - open the sheet
-    onCategoryClick?.(clickedItem.id, clickedItem.name);
-  };
-
-  const handleBreadcrumbNavigate = (index: number) => {
-    navigateTo(index);
-    setActiveIndex(0);
-  };
+  const data = (isAtRoot ? rootData : drilledData).map((item) => ({
+    ...item,
+    onSelect: () => {
+      // At the root, a category with children opens them; anything else opens the sheet.
+      if (isAtRoot && findCategory(item.id)?.children?.length) drillDown(item.id, item.name);
+      else onCategoryClick?.(item.id, item.name);
+    },
+  }));
 
   if (isLoading) {
     return (
@@ -143,9 +110,7 @@ export function DrillableDonutChart({
           <Skeleton className="h-4 w-30" />
         </CardHeader>
         <CardContent className="px-5 pt-0 pb-5">
-          <div className="flex h-40 items-center justify-center">
-            <Skeleton className="h-30 w-30 rounded-full" />
-          </div>
+          <AllocationListSkeleton />
         </CardContent>
       </Card>
     );
@@ -172,20 +137,14 @@ export function DrillableDonutChart({
                     .find((c) => c.categoryId === item.id)?.categoryName ?? item.name,
               }))}
               rootLabel={title}
-              onNavigate={handleBreadcrumbNavigate}
+              onNavigate={navigateTo}
             />
           </div>
         )}
       </CardHeader>
       <CardContent className="px-5 pt-0 pb-5">
         {data.length > 0 ? (
-          <DonutChart
-            data={data}
-            activeIndex={activeIndex}
-            onSectionClick={handleSectionClick}
-            startAngle={180}
-            endAngle={0}
-          />
+          <AllocationList key={path.at(-1)?.id} items={data} />
         ) : (
           <Empty className="max-h-40">
             <EmptyHeader>

@@ -193,8 +193,8 @@ export function UpdateDialog() {
 
             {/* Version badge */}
             <div className="mb-4 flex items-center gap-3">
-              <span className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-sm font-medium">
-                <Icons.Sparkles className="h-3.5 w-3.5" />v{updateInfo.latestVersion}
+              <span className="bg-primary/10 text-primary inline-flex items-center rounded-full px-3 py-1 font-mono text-sm font-medium">
+                v{updateInfo.latestVersion}
               </span>
               {releaseDate && <span className="text-muted-foreground text-sm">{releaseDate}</span>}
             </div>

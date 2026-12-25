@@ -48,8 +48,7 @@ export const OnboardingConnect: React.FC = () => {
     <div className="w-full max-w-3xl space-y-6">
       {/* Header */}
       <div className="flex flex-col items-center text-center">
-        <div className="bg-secondary text-secondary-foreground mb-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium">
-          <Icons.Sparkles className="h-3.5 w-3.5" />
+        <div className="bg-secondary text-secondary-foreground mb-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
           {t("onboarding:connect.optional")}
         </div>
         <h2 className="mb-2 text-xl font-semibold">{t("onboarding:connect.title")}</h2>

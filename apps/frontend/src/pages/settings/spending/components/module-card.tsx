@@ -196,7 +196,7 @@ export function ModuleCard() {
           className="border-warning/30 bg-warning/15 hover:bg-warning/25 group mt-6 flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <Icons.Sparkles className="text-warning h-4 w-4 shrink-0" aria-hidden />
+            <Icons.ListFilter className="text-warning h-4 w-4 shrink-0" aria-hidden />
             <span className="text-background/90 truncate text-xs sm:text-sm">
               {t("settings:spending.module.no_rules_prompt")}
             </span>

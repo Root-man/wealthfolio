@@ -1038,7 +1038,7 @@ function MonteCarloDistributionSection({
                   disabled={running}
                   className="bg-success text-success-foreground hover:bg-success/90"
                 >
-                  <Icons.Sparkles className="me-2 size-3.5" />
+                  <Icons.PlayCircle className="me-2 size-3.5" />
                   {running && activeSims === 10_000
                     ? t("goals:risk_lab.montecarlo.running_short")
                     : t("goals:risk_lab.montecarlo.run_10k")}
@@ -1543,7 +1543,7 @@ function WhatMovesThePlanSection({
               </p>
             </div>
             <Button size="sm" onClick={onRun} disabled={loading}>
-              <Icons.Sparkles className="me-2 size-3.5" />
+              <Icons.PlayCircle className="me-2 size-3.5" />
               {loading ? t("goals:risk_lab.moves.building") : t("goals:risk_lab.moves.build_maps")}
             </Button>
           </div>

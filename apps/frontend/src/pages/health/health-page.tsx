@@ -179,7 +179,7 @@ function HealthIssueRow({
               <Spinner className="h-3 w-3" />
             ) : (
               <>
-                <Icons.Wand2 className="me-1 h-3 w-3" />
+                <Icons.Wrench className="me-1 h-3 w-3" />
                 {t("health:actions.fix")}
               </>
             )}

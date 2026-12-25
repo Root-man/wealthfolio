@@ -64,7 +64,7 @@ export const MappingBadgeStrip = memo(function MappingBadgeStrip({
         </Badge>
       ) : (
         <Badge variant={CONFIDENCE_VARIANTS[mappingConfidence]} className="gap-1">
-          <Icons.Sparkles className="h-3 w-3" />
+          <Icons.ArrowRightLeft className="h-3 w-3" />
           {t("ai:mapping.aiMapping", { confidence: t(CONFIDENCE_LABEL_KEYS[mappingConfidence]) })}
         </Badge>
       )}

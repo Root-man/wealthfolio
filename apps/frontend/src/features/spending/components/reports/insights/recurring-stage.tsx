@@ -870,7 +870,7 @@ function FoundInPlace({
     <section aria-labelledby={titleId}>
       <div className="mb-2 flex items-start gap-3">
         <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full">
-          <Icons.Sparkles className="size-4" aria-hidden="true" />
+          <Icons.Repeat className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="text-base font-semibold tracking-tight">
@@ -913,7 +913,7 @@ function FoundPayments({ proposals }: { proposals: SubscriptionProposal[] }) {
   return (
     <div className="bg-muted/40 flex items-center justify-between gap-3 rounded-xl px-4 py-3">
       <p className="flex min-w-0 items-center gap-2 text-sm">
-        <Icons.Sparkles className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+        <Icons.Repeat className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 max-sm:line-clamp-2 sm:truncate">
           {t("spending:recurring.spotted", {
             count: proposals.length,

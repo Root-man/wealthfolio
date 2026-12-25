@@ -742,7 +742,7 @@ const ActivityPage = ({ initialAction }: ActivityPageProps) => {
         aria-label={t("activity:page.ask_ai_categorize")}
         className={buttonVariants({ variant: "outline", size: "icon" })}
       >
-        <Icons.Sparkles className="size-4" />
+        <Icons.Chat className="size-4" />
       </Link>
       {/* Desktop action palette */}
       <div className="hidden sm:flex">

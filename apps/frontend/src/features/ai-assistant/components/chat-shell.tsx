@@ -174,7 +174,7 @@ function NoProvidersEmptyState({ className }: { className?: string }) {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            {<Icons.Sparkles className="text-muted-foreground size-10" />}
+            {<Icons.Chat className="text-muted-foreground size-10" />}
           </EmptyMedia>
           <EmptyTitle>{t("ai:empty.noProviderTitle")}</EmptyTitle>
           <EmptyDescription>{t("ai:empty.noProviderDescription")}</EmptyDescription>

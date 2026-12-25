@@ -12,6 +12,9 @@ const ACCOUNTS = [
   { id: "b1", name: "Roth IRA", group: "Retirement" },
 ] as Account[];
 
+vi.mock("@/hooks/use-balance-privacy", () => ({
+  useBalancePrivacy: () => ({ isBalanceHidden: false }),
+}));
 vi.mock("@/adapters", () => ({ getAccounts: () => Promise.resolve(ACCOUNTS) }));
 vi.mock("@/lib/settings-provider", () => ({
   useSettingsContext: () => ({ settings: { baseCurrency: "USD" } }),
@@ -20,26 +23,6 @@ vi.mock("@/hooks/use-accounts-simple-performance", () => ({
   useAccountsSimplePerformance: () => ({ data: undefined, isLoading: false }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-// Recharts draws no sectors in jsdom; expose each slice as a button instead.
-vi.mock("@wealthfolio/ui", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@wealthfolio/ui")>()),
-  DonutChart: ({
-    data,
-    onSectionClick,
-  }: {
-    data: { name: string; value: number; currency: string }[];
-    onSectionClick?: (item: { name: string; value: number; currency: string }, i: number) => void;
-  }) => (
-    <div>
-      {data.map((item, i) => (
-        <button key={item.name} onClick={() => onSectionClick?.(item, i)}>
-          {item.name}
-        </button>
-      ))}
-    </div>
-  ),
-}));
-
 const VALUATIONS: AccountValueSource[] = [
   { accountId: "a1", totalValueBase: 100 },
   { accountId: "a2", totalValueBase: 50 },
@@ -78,7 +61,7 @@ describe("DrillableAccountChart", () => {
     ],
   ] as const)("withholds allocation for %s and restores it after recovery", async (_, values) => {
     const { rerender } = renderChart();
-    await screen.findByRole("button", { name: "Taxable" });
+    await screen.findByRole("button", { name: /^Taxable/ });
 
     rerender(
       <DrillableAccountChart
@@ -92,7 +75,7 @@ describe("DrillableAccountChart", () => {
     expect(
       screen.getByRole("link", { name: "common:component.open_health_center_for" }),
     ).toHaveAttribute("href", "/health");
-    expect(screen.queryByRole("button", { name: "Taxable" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Taxable/ })).toBeNull();
     expect(screen.queryByText("holdings:no_account_data")).toBeNull();
 
     rerender(<DrillableAccountChart accountIds={["a1", "a2"]} accountValuations={VALUATIONS} />);
@@ -101,48 +84,48 @@ describe("DrillableAccountChart", () => {
     expect(
       screen.queryByRole("link", { name: "common:component.open_health_center_for" }),
     ).toBeNull();
-    expect(screen.getByRole("button", { name: "Taxable" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Taxable/ })).toBeTruthy();
   });
 
   it("drills into a group with several accounts", async () => {
     renderChart();
-    fireEvent.click(await screen.findByRole("button", { name: "Taxable" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Taxable/ }));
 
-    expect(screen.getByRole("button", { name: "Brokerage" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Joint" })).toBeTruthy();
+    expect(screen.getByText("Brokerage")).toBeTruthy();
+    expect(screen.getByText("Joint")).toBeTruthy();
   });
 
   // Changing the account scope keeps the chart mounted; the drilled group may not be in
   // the new scope at all.
   it("returns to the groups when the drilled group leaves the account scope", async () => {
     const { rerender } = renderChart();
-    fireEvent.click(await screen.findByRole("button", { name: "Taxable" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Taxable/ }));
 
     rerender(<DrillableAccountChart accountIds={["b1"]} accountValuations={VALUATIONS} />);
 
     expect(screen.queryByText("holdings:no_account_data")).toBeNull();
-    expect(screen.getByRole("button", { name: "Retirement" })).toBeTruthy();
+    expect(screen.getByText("Retirement")).toBeTruthy();
   });
 
   it("stays drilled when the new scope still has the group", async () => {
     const { rerender } = renderChart();
-    fireEvent.click(await screen.findByRole("button", { name: "Taxable" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Taxable/ }));
 
     rerender(<DrillableAccountChart accountIds={["a1", "b1"]} accountValuations={VALUATIONS} />);
 
-    expect(screen.getByRole("button", { name: "Brokerage" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Retirement" })).toBeNull();
+    expect(screen.getByText("Brokerage")).toBeTruthy();
+    expect(screen.queryByText("Retirement")).toBeNull();
   });
 
   // A scope not fetched yet has no valuations while it loads; that is not an empty group.
   it("stays drilled while the new scope's valuations load", async () => {
     const { rerender } = renderChart();
-    fireEvent.click(await screen.findByRole("button", { name: "Taxable" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Taxable/ }));
 
     rerender(<DrillableAccountChart accountIds={["a1", "a2"]} isLoading />);
     rerender(<DrillableAccountChart accountIds={["a1", "a2"]} accountValuations={VALUATIONS} />);
 
-    expect(screen.getByRole("button", { name: "Brokerage" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Joint" })).toBeTruthy();
+    expect(screen.getByText("Brokerage")).toBeTruthy();
+    expect(screen.getByText("Joint")).toBeTruthy();
   });
 });

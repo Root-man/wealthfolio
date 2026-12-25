@@ -29,7 +29,7 @@ export function ListCategorizationContextContentImpl({ result, status }: Props) 
   const { total, deterministicallyProposed, needsAiJudgement } = summary;
   return (
     <div className="text-muted-foreground flex items-center gap-2 px-1 text-xs">
-      <Icons.Sparkles className="h-3 w-3" />
+      <Icons.ListChecks className="h-3 w-3" />
       <span>
         {t("ai:categorizationContext.loaded", {
           total,

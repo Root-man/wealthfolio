@@ -11,7 +11,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  DonutChart,
   Skeleton,
   Empty,
   EmptyHeader,
@@ -22,9 +21,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@wealthfolio/ui";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { AllocationList, AllocationListSkeleton } from "./allocation-list";
 
 interface DrillableAccountChartProps {
   isLoading?: boolean;
@@ -35,7 +35,7 @@ interface DrillableAccountChartProps {
 }
 
 /**
- * A semi-donut chart for account allocation with drill-down.
+ * Account allocation as a ranked list with drill-down.
  * Root level shows account groups (or ungrouped accounts).
  * Drilled level shows individual accounts within the selected group.
  */
@@ -50,7 +50,6 @@ export function DrillableAccountChart({
   const unavailableHintId = useId();
   const { settings } = useSettingsContext();
   const baseCurrency = settings?.baseCurrency ?? "USD";
-  const [activeIndex, setActiveIndex] = useState(0);
   const { path, drillDown, navigateTo, isAtRoot } = useDrillDownState();
 
   const { data: allAccounts = [], isLoading: isLoadingAccounts } = useQuery<Account[], Error>({
@@ -147,47 +146,19 @@ export function DrillableAccountChart({
     navigateTo(0);
   }
 
-  const data = isAtRoot ? groupedData : drilledData;
-
-  // The selection points at an account/group, not at a position — reset it when the set
-  // changes instead of pointing at a different one.
-  const entryKey = data.map((item) => item.id).join("|");
-  const [renderedEntryKey, setRenderedEntryKey] = useState(entryKey);
-  if (entryKey !== renderedEntryKey) {
-    setRenderedEntryKey(entryKey);
-    setActiveIndex(0);
-  }
-
-  const handleSectionClick = (
-    sectionData: { name: string; value: number; currency: string },
-    index: number,
-  ) => {
-    setActiveIndex(index);
-
-    const clickedItem = data.find((d) => d.name === sectionData.name);
-    if (!clickedItem) return;
-
-    if (isAtRoot) {
-      // Check if this group has multiple accounts
-      const group = groupedData.find((g) => g.name === clickedItem.name);
-      if (group && group.accountIds.length > 1) {
-        // Drill down to show individual accounts
-        drillDown(clickedItem.id, clickedItem.name);
-        setActiveIndex(0);
-      } else if (group?.accountIds.length === 1) {
-        // Single account in group, trigger click handler directly
-        onAccountClick?.(group.accountIds[0], clickedItem.name);
-      }
-    } else {
-      // At account level, trigger parent handler
-      onAccountClick?.(clickedItem.id, clickedItem.name);
-    }
-  };
-
-  const handleBreadcrumbNavigate = (index: number) => {
-    navigateTo(index);
-    setActiveIndex(0);
-  };
+  // At the root, a group of several accounts opens them; an account goes to the parent, if it listens.
+  const data = isAtRoot
+    ? groupedData.map(({ accountIds: members, ...group }) => ({
+        ...group,
+        onSelect:
+          members.length > 1
+            ? () => drillDown(group.id, group.name)
+            : onAccountClick && (() => onAccountClick(members[0], group.name)),
+      }))
+    : drilledData.map((account) => ({
+        ...account,
+        onSelect: onAccountClick && (() => onAccountClick(account.id, account.name)),
+      }));
 
   if (isLoading) {
     return (
@@ -196,9 +167,7 @@ export function DrillableAccountChart({
           <Skeleton className="h-4 w-30" />
         </CardHeader>
         <CardContent className="px-5 pt-0 pb-5">
-          <div className="flex h-40 items-center justify-center">
-            <Skeleton className="h-30 w-30 rounded-full" />
-          </div>
+          <AllocationListSkeleton />
         </CardContent>
       </Card>
     );
@@ -215,19 +184,13 @@ export function DrillableAccountChart({
           <AllocationBreadcrumb
             path={path}
             rootLabel={t("holdings:accounts")}
-            onNavigate={handleBreadcrumbNavigate}
+            onNavigate={navigateTo}
           />
         )}
       </CardHeader>
       <CardContent className="px-5 pt-0 pb-5">
         {!isUnavailable && data.length > 0 ? (
-          <DonutChart
-            data={data}
-            activeIndex={activeIndex}
-            onSectionClick={handleSectionClick}
-            startAngle={180}
-            endAngle={0}
-          />
+          <AllocationList key={path.at(-1)?.id} items={data} />
         ) : (
           <Empty>
             <EmptyHeader>

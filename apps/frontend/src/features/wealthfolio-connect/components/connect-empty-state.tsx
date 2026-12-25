@@ -23,8 +23,7 @@ export function ConnectEmptyState() {
         {/* Header with Logo */}
         <header className="text-center">
           <img alt="Wealthfolio" className="mx-auto mb-4 h-16 w-16" src="/logo-vantage.png" />
-          <div className="bg-secondary text-secondary-foreground mb-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium">
-            <Icons.Sparkles className="h-3 w-3" />
+          <div className="bg-secondary text-secondary-foreground mb-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium">
             {t("connect:emptyState.optional")}
           </div>
           <h1 className="mb-2 text-xl font-semibold tracking-tight">Wealthfolio Connect</h1>

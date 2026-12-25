@@ -97,7 +97,7 @@ function ProposalsLoadingState() {
     <Card className="bg-muted/40 border-primary/10 w-full overflow-hidden">
       <CardContent className="flex items-center gap-3 py-5">
         <div className="bg-primary/10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
-          <Icons.Sparkles className="text-primary h-4 w-4 animate-pulse" />
+          <Icons.Tag className="text-primary h-4 w-4 animate-pulse" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">{t("ai:categorization.categorizing")}</p>

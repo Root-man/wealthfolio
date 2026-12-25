@@ -853,7 +853,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
                 className="border-info-subtle-border bg-info-subtle flex w-full items-start gap-2 border-b px-4 py-2.5 text-start"
                 onClick={() => toggleSection("newAssets")}
               >
-                <Icons.Sparkles className="text-info mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <Icons.PlusCircle className="text-info mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <div className="flex-1">
                   <span className="text-info-subtle-foreground text-xs font-semibold tracking-wider uppercase">
                     {t("activity:import.assets.newAssets")}

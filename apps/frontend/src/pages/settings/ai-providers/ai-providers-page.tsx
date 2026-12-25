@@ -157,7 +157,7 @@ export default function AiProvidersPage() {
       <div>
         {sortedProviders.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Icons.Sparkles className="text-muted-foreground mb-4 h-12 w-12" />
+            <Icons.Plug className="text-muted-foreground mb-4 h-12 w-12" />
             <h3 className="text-lg font-semibold">{t("settings:ai_providers_empty_title")}</h3>
             <p className="text-muted-foreground mt-2 max-w-md text-sm">
               {t("settings:ai_providers_empty_description")}

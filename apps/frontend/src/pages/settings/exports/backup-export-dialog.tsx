@@ -181,7 +181,7 @@ export function BackupExportDialog({ filename, displayName, onClose }: BackupExp
                     setConfirmation(generated);
                   }}
                 >
-                  <Icons.Sparkles className="me-1.5 size-3.5" aria-hidden />
+                  <Icons.KeyRound className="me-1.5 size-3.5" aria-hidden />
                   {t("settings:backup_export_generate")}
                 </Button>
                 <Button

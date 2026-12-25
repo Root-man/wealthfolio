@@ -396,7 +396,7 @@ function ProviderSettings({
                   )}
                   {provider.capabilities?.features && provider.capabilities.features.length > 0 && (
                     <div className="flex items-start gap-3">
-                      <Icons.Sparkles className="text-muted-foreground mt-0.5 h-4 w-4" />
+                      <Icons.ListChecks className="text-muted-foreground mt-0.5 h-4 w-4" />
                       <div>
                         <p className="text-xs font-medium">
                           {t("settings:market_data_page.features")}

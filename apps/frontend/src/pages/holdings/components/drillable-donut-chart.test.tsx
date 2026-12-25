@@ -1,8 +1,12 @@
 import { render } from "@/test/render";
 import type { TaxonomyAllocation } from "@/lib/types";
 import { DonutChart } from "@wealthfolio/ui";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DrillableDonutChart } from "./drillable-donut-chart";
+
+vi.mock("@/hooks/use-balance-privacy", () => ({
+  useBalancePrivacy: () => ({ isBalanceHidden: false }),
+}));
 
 function regions(categories: TaxonomyAllocation["categories"]): TaxonomyAllocation {
   return {
@@ -22,7 +26,7 @@ const AMERICAS = {
 } as TaxonomyAllocation["categories"][number];
 
 describe("DrillableDonutChart", () => {
-  it("renders the center label for a single category", () => {
+  it("lists a single category", () => {
     const { container } = render(
       <DrillableDonutChart title="Regions" allocation={regions([AMERICAS])} baseCurrency="USD" />,
     );

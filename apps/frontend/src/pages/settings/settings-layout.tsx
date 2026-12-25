@@ -106,7 +106,7 @@ export default function SettingsLayout() {
             title: t("settings:nav.items.ai_providers"),
             href: "ai-providers",
             subtitle: t("settings:nav.subtitles.ai_providers"),
-            icon: <Icons.SparklesOutline className="size-5" />,
+            icon: <Icons.Plug className="size-5" />,
           },
           ...(hasMcpServer
             ? [

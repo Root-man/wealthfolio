@@ -307,7 +307,7 @@ export function ThreadSidebar({
           </div>
         ) : threads.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Icons.Sparkles className="text-muted-foreground mb-2 h-8 w-8" />
+            <Icons.Chat className="text-muted-foreground mb-2 h-8 w-8" />
             <p className="text-muted-foreground text-sm">{t("ai:threadSidebar.noConversations")}</p>
             <p className="text-muted-foreground mt-1 text-xs">
               {t("ai:threadSidebar.startChatHint")}

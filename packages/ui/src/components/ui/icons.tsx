@@ -234,6 +234,7 @@ import type { ComponentType, CSSProperties } from "react";
 // Phosphor icons - deep imports for optimal tree shaking with Vite
 import { CalendarDotsIcon } from "@phosphor-icons/react/dist/csr/CalendarDots";
 import { CarProfileIcon } from "@phosphor-icons/react/dist/csr/CarProfile";
+import { ChatCircleIcon } from "@phosphor-icons/react/dist/csr/ChatCircle";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { CoinsIcon } from "@phosphor-icons/react/dist/csr/Coins";
 import { CreditCardIcon } from "@phosphor-icons/react/dist/csr/CreditCard";
@@ -805,6 +806,9 @@ const IconsInternal = {
   DotsThree: ({ size, className, style, color }: IconProps) => (
     <DotsThreeOutlineIcon size={size} weight="duotone" className={className} style={style} color={color} />
   ),
+  Chat: ({ size, className, style, color }: IconProps) => (
+    <ChatCircleIcon size={size} weight="duotone" className={className} style={style} color={color} />
+  ),
   Sparkles: ({ size, className, style, color }: IconProps) => (
     <SparkleIcon size={size} weight="duotone" className={className} style={style} color={color} />
   ),
@@ -1119,6 +1123,7 @@ export type IconName =
   | "Square"
   | "Target"
   | "SparklesOutline"
+  | "Chat"
   | "CircleGauge"
   | "X"
   | "Upload"

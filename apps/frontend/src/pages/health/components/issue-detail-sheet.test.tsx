@@ -44,7 +44,7 @@ vi.mock("@wealthfolio/ui", async (importOriginal) => ({
     ChevronRight: () => <span>ChevronRight</span>,
     EyeOff: () => <span>EyeOff</span>,
     Spinner: () => <span>Spinner</span>,
-    Wand2: () => <span>Wand2</span>,
+    Wrench: () => <span>Wrench</span>,
   },
   ScrollArea: ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <div data-testid="scroll-area" className={className}>

@@ -63,7 +63,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         label: t("common:nav.label_goals"),
       },
       {
-        icon: <Icons.Sparkles className="size-6" />,
+        icon: <Icons.Chat className="size-6" />,
         title: t("common:assistant"),
         href: "/assistant",
         keywords: ["ai", "assistant", "chat", "help", "ask"],

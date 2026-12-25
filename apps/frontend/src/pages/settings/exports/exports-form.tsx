@@ -93,7 +93,7 @@ const DATASET_ICONS: Record<ExportDataType, IconComponent> = {
   budgets: Icons.PiggyBank,
   "budget-actuals": Icons.Target,
   "budget-groups": Icons.Group,
-  "spending-rules": Icons.Wand2,
+  "spending-rules": Icons.ListFilter,
   "spending-events": Icons.CalendarDots,
   goals: Icons.Goal,
   "contribution-limits": Icons.Percent,
