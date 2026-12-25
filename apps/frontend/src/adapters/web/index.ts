@@ -425,6 +425,9 @@ export {
 
 // Data Export Commands
 export { exportDataFile } from "./exports";
+
+// Points recorded within the day
+export { getIntradayQuotes, getIntradayValuations } from "./intraday";
 export { getDataExportSummary } from "../shared/exports";
 
 // ============================================================================

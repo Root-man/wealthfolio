@@ -22,6 +22,7 @@ import { getAutomaticHistoryChartScale, type HistoryChartScaleMode } from "./his
 export interface HistoryChartData {
   /** An unknown value must form a gap, never a zero or a line between neighbours. */
   isUnavailable?: boolean;
+  /** A day (YYYY-MM-DD), or the time of a value recorded within one (ISO 8601). */
   date: string;
   totalValue: number;
   netContribution: number;
@@ -112,7 +113,11 @@ const CustomTooltip = ({
 
   return (
     <div className="bg-popover pointer-events-none grid grid-cols-1 gap-1.5 rounded-md border p-2 shadow-md">
-      <p className="text-muted-foreground text-xs">{formatDate(tvPayload.date, dateFormatting)}</p>
+      <p className="text-muted-foreground text-xs">
+        {tvPayload.date.includes("T")
+          ? dateFormatting.formatDateTime(tvPayload.date)
+          : formatDate(tvPayload.date, dateFormatting)}
+      </p>
 
       <div className="flex items-center justify-between space-x-2">
         <div className="flex items-center space-x-1.5">

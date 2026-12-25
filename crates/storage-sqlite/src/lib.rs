@@ -41,6 +41,7 @@ pub mod entity_images;
 pub mod fx;
 pub mod goals;
 pub mod health;
+pub mod intraday;
 pub mod limits;
 pub mod lots;
 pub mod market_data;

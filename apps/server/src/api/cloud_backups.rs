@@ -294,6 +294,7 @@ mod tests {
             static_dir: root.join("static").to_string_lossy().into_owned(),
             cors_allow: vec![],
             request_timeout: Duration::from_secs(10),
+            market_sync_interval: std::time::Duration::from_secs(3600),
             raw_secret_key: vec![7; 32],
             secrets_encryption_key: [8; 32],
             database_key: [9; 32],

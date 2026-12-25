@@ -1,11 +1,15 @@
-import type { HistoryChartActivityMarker } from "@/components/history-chart-symbol";
+import type {
+  HistoryChartActivityMarker,
+  HistoryChartData,
+} from "@/components/history-chart-symbol";
 import type { ActivityDetails, Quote } from "@/lib/types";
-import { act, render, waitFor } from "@/test/render";
+import { act, fireEvent, render, screen, waitFor } from "@/test/render";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AssetHistoryCard from "./asset-history-card";
 
 interface ChartProps {
+  data: HistoryChartData[];
   activityMarkers: HistoryChartActivityMarker[];
   onActivityMarkerClick: (marker: HistoryChartActivityMarker) => void;
 }
@@ -18,11 +22,15 @@ interface SheetProps {
 const mocks = vi.hoisted(() => ({
   timezone: "",
   searchActivities: vi.fn(),
+  getIntradayQuotes: vi.fn(),
   chart: vi.fn(),
   sheet: vi.fn(),
 }));
 
-vi.mock("@/adapters", () => ({ searchActivities: mocks.searchActivities }));
+vi.mock("@/adapters", () => ({
+  searchActivities: mocks.searchActivities,
+  getIntradayQuotes: mocks.getIntradayQuotes,
+}));
 vi.mock("@/lib/settings-provider", () => ({
   useSettingsContext: () => ({ settings: { timezone: mocks.timezone } }),
 }));
@@ -279,6 +287,42 @@ describe("asset chart markers", () => {
     );
 
     expect(openMarker(0)).toEqual({ date: "2026-06-23", ids: ["evening", "morning"] });
+  });
+
+  it("draws the points of the latest day on 1D, with one marker for its trade", async () => {
+    const recorded = ["2026-06-26T15:00:00.000Z", "2026-06-26T16:00:00.000Z"];
+    mocks.getIntradayQuotes.mockResolvedValue(
+      recorded.map((recordedAt, index) => ({
+        recordedAt,
+        day: "2026-06-26",
+        value: 101 + index,
+        currency: "EUR",
+      })),
+    );
+    // June 27 is a Saturday: the latest prices are Friday's.
+    await renderCard(
+      "UTC",
+      [["trade", "2026-06-26T15:30:00Z"]],
+      ["2026-06-24T13:30:00Z", "2026-06-25T13:30:00Z", "2026-06-26T13:30:00Z"],
+      "YAHOO",
+    );
+    expect(mocks.getIntradayQuotes).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("1D"));
+
+    await waitFor(() =>
+      expect(chart().data.map(({ recordedAt, totalValue }) => [recordedAt, totalValue])).toEqual([
+        [undefined, 100],
+        [recorded[0], 101],
+        [recorded[1], 102],
+      ]),
+    );
+    expect(mocks.getIntradayQuotes).toHaveBeenCalledWith("fund", "2026-06-25");
+    await waitFor(() =>
+      expect(chart().activityMarkers.map(({ id, point }) => [id, point.recordedAt])).toEqual([
+        ["trade", recorded[1]],
+      ]),
+    );
   });
 
   it("keeps a dividend on its own day", async () => {

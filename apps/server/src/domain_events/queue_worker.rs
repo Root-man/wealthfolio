@@ -40,6 +40,7 @@ pub struct QueueWorkerDeps {
     // a callback or restructure slightly. For now, we'll store what we need.
     pub portfolio_coordinator: Arc<wealthfolio_core::portfolio::coordinator::PortfolioCoordinator>,
     pub goal_service: Arc<dyn GoalServiceTrait + Send + Sync>,
+    pub intraday_repository: Arc<wealthfolio_storage_sqlite::intraday::IntradayRepository>,
     pub fx_service: Arc<dyn wealthfolio_core::fx::FxServiceTrait + Send + Sync>,
     /// Secret store for accessing credentials (e.g., refresh tokens for broker sync)
     pub secret_store: Arc<dyn SecretStore>,
@@ -291,6 +292,7 @@ async fn run_portfolio_job(
         deps.event_bus.clone(),
         deps.health_service.clone(),
         deps.goal_service.clone(),
+        deps.intraday_repository.clone(),
     );
     if let Err(err) = deps
         .portfolio_coordinator

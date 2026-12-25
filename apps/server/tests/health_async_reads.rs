@@ -117,6 +117,7 @@ async fn fresh_health_reads_history_off_the_async_worker_and_populates_its_cache
         db_path: temp.path().join("app.db").to_string_lossy().into_owned(),
         cors_allow: vec!["*".into()],
         request_timeout: Duration::from_secs(30),
+        market_sync_interval: std::time::Duration::from_secs(3600),
         static_dir: "dist".into(),
         addons_root: temp.path().join("addons").to_string_lossy().into_owned(),
         raw_secret_key: vec![7; 32],

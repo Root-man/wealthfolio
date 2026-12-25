@@ -11,8 +11,16 @@ use tower::ServiceExt;
 use wealthfolio_core::{
     portfolio::coordinator::{PortfolioJobRequest, SilentObserver},
     quotes::MarketSyncMode,
+    utils::time_utils::{parse_user_timezone_or_default, user_today},
 };
-use wealthfolio_server::{api::app_router, build_state, config::Config};
+use wealthfolio_server::{
+    api::{
+        app_router,
+        shared::{process_portfolio_job, PortfolioJobConfig},
+    },
+    build_state,
+    config::Config,
+};
 
 async fn send(app: &axum::Router, method: &str, uri: &str, body: Value) -> Value {
     let response = app
@@ -37,17 +45,14 @@ async fn send(app: &axum::Router, method: &str, uri: &str, body: Value) -> Value
     serde_json::from_slice(&bytes).unwrap_or(Value::Null)
 }
 
-/// Investment screens and add-ons read valuations without credit cards; only a
-/// caller that asks for liabilities gets a card's balance.
-#[tokio::test]
-async fn credit_card_balances_are_read_only_on_request() {
-    let temp_dir = tempdir().unwrap();
-    let path = |name: &str| temp_dir.path().join(name).to_string_lossy().into_owned();
-    let config = Config {
+fn test_config(root: &std::path::Path) -> Config {
+    let path = |name: &str| root.join(name).to_string_lossy().into_owned();
+    Config {
         listen_addr: "127.0.0.1:0".parse::<SocketAddr>().unwrap(),
         db_path: path("app.db"),
         cors_allow: vec!["*".to_string()],
         request_timeout: Duration::from_secs(30),
+        market_sync_interval: std::time::Duration::from_secs(3600),
         static_dir: "dist".to_string(),
         addons_root: path("addons"),
         raw_secret_key: vec![7; 32],
@@ -59,7 +64,88 @@ async fn credit_card_balances_are_read_only_on_request() {
         mcp_enabled: false,
         mcp_audit_enabled: true,
         mcp_allowed_hosts: None,
+    }
+}
+
+/// Every refresh records the accounts' values, summed for the accounts asked for.
+#[tokio::test]
+async fn each_refresh_adds_a_point_within_the_day() {
+    let temp_dir = tempdir().unwrap();
+    let config = test_config(temp_dir.path());
+    let state = build_state(&config).await.unwrap();
+    let app = app_router(state.clone(), &config).unwrap();
+    send(&app, "PUT", "/settings", json!({ "baseCurrency": "USD" })).await;
+
+    let zone = parse_user_timezone_or_default(&state.timezone.read().unwrap());
+    let today = user_today(zone).to_string();
+    let mut ids = Vec::new();
+    for (name, account_type) in [("One", "CASH"), ("Two", "CASH"), ("Card", "CREDIT_CARD")] {
+        let account = send(
+            &app,
+            "POST",
+            "/accounts",
+            json!({
+                "name": name, "accountType": account_type, "currency": "USD",
+                "isDefault": false, "isActive": true, "isArchived": false,
+                "trackingMode": "TRANSACTIONS"
+            }),
+        )
+        .await;
+        ids.push(account["id"].as_str().unwrap().to_string());
+    }
+    let refresh = async |account_id: &str, activity_type: &str, amount: &str| {
+        send(
+            &app,
+            "POST",
+            "/activities",
+            json!({
+                "accountId": account_id, "activityType": activity_type, "activityDate": "2026-01-05",
+                "amount": amount, "currency": "USD"
+            }),
+        )
+        .await;
+        process_portfolio_job(state.clone(), PortfolioJobConfig::default())
+            .await
+            .unwrap();
     };
+    refresh(&ids[0], "DEPOSIT", "100").await;
+    refresh(&ids[1], "DEPOSIT", "100").await;
+    refresh(&ids[2], "WITHDRAWAL", "30").await;
+    refresh(&ids[0], "DEPOSIT", "20.5").await;
+
+    let scope = json!({ "filter": { "type": "all" }, "startDate": today });
+    let points = send(&app, "POST", "/valuations/intraday/query", scope).await;
+    let last = points.as_array().unwrap().last().unwrap();
+    assert_eq!(last["value"], json!(220.5));
+    assert_eq!(last["currency"], json!("USD"));
+    let one = json!({
+        "filter": { "type": "account", "accountId": ids[0] }, "startDate": today
+    });
+    let points = send(&app, "POST", "/valuations/intraday/query", one).await;
+    let values: Vec<_> = points
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|point| point["value"].clone())
+        .collect();
+    assert!(values.contains(&json!(100.0)), "{values:?}");
+    assert_eq!(values.last(), Some(&json!(120.5)));
+
+    let history =
+        json!({ "filter": { "type": "account", "accountId": ids[0] }, "startDate": today });
+    let daily = send(&app, "POST", "/valuations/history/query", history).await;
+    assert_eq!(daily.as_array().unwrap().len(), 1);
+
+    let quotes = format!("/market-data/quotes/intraday?assetId=none&startDate={today}");
+    assert_eq!(send(&app, "GET", &quotes, Value::Null).await, json!([]));
+}
+
+/// Investment screens and add-ons read valuations without credit cards; only a
+/// caller that asks for liabilities gets a card's balance.
+#[tokio::test]
+async fn credit_card_balances_are_read_only_on_request() {
+    let temp_dir = tempdir().unwrap();
+    let config = test_config(temp_dir.path());
     let state = build_state(&config).await.unwrap();
     let app = app_router(state.clone(), &config).unwrap();
 

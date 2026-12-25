@@ -362,27 +362,15 @@ impl WebProfiles {
         crate::scheduler::start_background_workers(runtime.clone());
         Ok(runtime)
     }
-    pub fn start_connected_profiles(self: &Arc<Self>) {
+    /// Starts every profile with the server, so its periodic market sync does
+    /// not wait for someone to open it.
+    pub fn start_profiles(self: &Arc<Self>) {
         let root = self.clone();
         tokio::spawn(async move {
             if let Ok(profiles) = root.registry.list() {
                 for profile in profiles {
-                    if root
-                        .registry
-                        .profile(profile.id)
-                        .ok()
-                        .and_then(|p| {
-                            root.registry
-                                .secret_store(&p)
-                                .get_secret(wealthfolio_core::secrets::CLOUD_REFRESH_TOKEN_KEY)
-                                .ok()
-                                .flatten()
-                        })
-                        .is_some()
-                    {
-                        if let Err((status, _)) = root.runtime(profile.id).await {
-                            tracing::warn!(%status, "Profile sync startup deferred");
-                        }
+                    if let Err((status, _)) = root.runtime(profile.id).await {
+                        tracing::warn!(%status, "Profile startup deferred");
                     }
                 }
             }

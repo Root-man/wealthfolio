@@ -82,6 +82,7 @@ impl WebDomainEventSink {
         categorization_rules_service: Arc<
             wealthfolio_spending::categorization_rules::CategorizationRulesService,
         >,
+        intraday_repository: Arc<wealthfolio_storage_sqlite::intraday::IntradayRepository>,
     ) -> anyhow::Result<tokio::task::JoinHandle<()>> {
         let rx = self.take_receiver()?;
 
@@ -100,6 +101,7 @@ impl WebDomainEventSink {
             profile_binding,
             spending_settings_service,
             categorization_rules_service,
+            intraday_repository,
         });
 
         // Spawn the background worker

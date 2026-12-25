@@ -21,6 +21,7 @@ use wealthfolio_core::{
     },
     quotes::{MarketSyncMode, SyncResult},
 };
+use wealthfolio_storage_sqlite::intraday::IntradayRepository;
 
 // ============================================================================
 // Date Parsing Utilities
@@ -167,6 +168,7 @@ pub struct ServerJobObserver {
     event_bus: EventBus,
     health_service: Arc<dyn HealthServiceTrait + Send + Sync>,
     goal_service: Arc<dyn wealthfolio_core::goals::GoalServiceTrait + Send + Sync>,
+    intraday_repository: Arc<IntradayRepository>,
 }
 
 impl ServerJobObserver {
@@ -175,6 +177,7 @@ impl ServerJobObserver {
             event_bus: state.event_bus.clone(),
             health_service: state.health_service.clone(),
             goal_service: state.goal_service.clone(),
+            intraday_repository: state.intraday_repository.clone(),
         }
     }
 
@@ -182,11 +185,13 @@ impl ServerJobObserver {
         event_bus: EventBus,
         health_service: Arc<dyn HealthServiceTrait + Send + Sync>,
         goal_service: Arc<dyn wealthfolio_core::goals::GoalServiceTrait + Send + Sync>,
+        intraday_repository: Arc<IntradayRepository>,
     ) -> Self {
         Self {
             event_bus,
             health_service,
             goal_service,
+            intraday_repository,
         }
     }
 
@@ -245,6 +250,10 @@ impl JobObserver for ServerJobObserver {
     }
 
     async fn update_completed(&self) {
+        // Before the browser is told to reload, so it finds the new points.
+        if let Err(error) = self.intraday_repository.record(chrono::Utc::now()).await {
+            tracing::warn!("Failed to record intraday points: {error}");
+        }
         // Freshness verdicts and stale-projection issues are cached.
         self.clear_health_cache();
         self.event_bus
@@ -307,15 +316,15 @@ pub fn spawn_portfolio_update(state: Arc<AppState>) {
     });
 }
 
-/// The app's periodic market sync plus portfolio update (6h, after a 2min
-/// delay). The handle joins the profile's workers so the loop stops with its
-/// profile.
+/// The app's periodic market sync plus portfolio update (every
+/// `WF_MARKET_SYNC_INTERVAL_MINUTES`, after a 2min delay). The handle joins the
+/// profile's workers so the loop stops with its profile.
 pub fn spawn_periodic_update(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
     let observer: Arc<dyn JobObserver> = Arc::new(ServerJobObserver::new(&state));
     tokio::spawn(run_periodic_update(
         state.portfolio_coordinator.clone(),
         observer,
         std::time::Duration::from_secs(120),
-        std::time::Duration::from_secs(6 * 3600),
+        state.market_sync_interval,
     ))
 }

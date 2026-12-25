@@ -151,6 +151,9 @@ export * from "../shared/allocation-targets";
 // Data Export Commands
 export { exportDataFile } from "./exports";
 
+// Points recorded within the day
+export { getIntradayQuotes, getIntradayValuations } from "./intraday";
+
 // ============================================================================
 // Platform-specific modules (different implementations)
 // ============================================================================
