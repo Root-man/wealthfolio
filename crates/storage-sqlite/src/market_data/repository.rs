@@ -32,7 +32,7 @@ const SOURCE_PRIORITY_CASE: &str =
     "CASE source WHEN 'MANUAL' THEN 1 WHEN 'BROKER' THEN 3 ELSE 2 END";
 // Same expression qualified with table alias `q` — for use inside raw window
 // function SQL (`ROW_NUMBER() OVER (... ORDER BY ...)`).
-const SOURCE_PRIORITY_CASE_Q: &str =
+pub(crate) const SOURCE_PRIORITY_CASE_Q: &str =
     "CASE q.source WHEN 'MANUAL' THEN 1 WHEN 'BROKER' THEN 3 ELSE 2 END";
 
 /// Inserts provider quotes, updating a stored row for the same asset, day and

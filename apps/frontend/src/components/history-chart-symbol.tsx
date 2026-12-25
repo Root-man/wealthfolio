@@ -42,6 +42,8 @@ export interface HistoryChartActivity {
 
 export interface HistoryChartData {
   timestamp: string;
+  /** When a price within the day of `timestamp` was recorded. */
+  recordedAt?: string;
   totalValue: number;
   currency: string;
   activities?: HistoryChartActivity[];
@@ -93,11 +95,11 @@ export default function HistoryChart({
       const time = pointTime(point);
       const previous = points.at(-1);
       const gap = previous ? time - previous.time : 0;
-      if (previous) position += plotGap(gap);
+      if (previous) position += point.recordedAt ? Math.min(gap, HOUR_MS) : plotGap(gap);
       const current: PlotPoint = { ...point, time, position };
       // Across missing history, hold the last price until the day before this one, as
       // valuations carry it forward; the tooltip there shows that price and its date.
-      if (previous && gap > CLOSED_MARKET_GAP_MS) {
+      if (previous && !point.recordedAt && gap > CLOSED_MARKET_GAP_MS) {
         points.push({
           ...previous,
           activities: undefined,
@@ -271,11 +273,13 @@ function MarkerTargets({
   );
 }
 
-function pointTime(point: Pick<HistoryChartData, "timestamp">) {
-  return new Date(point.timestamp).getTime();
+function pointTime(point: Pick<HistoryChartData, "timestamp" | "recordedAt">) {
+  return new Date(point.recordedAt ?? point.timestamp).getTime();
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+// The width closed hours take between two prices within the day, as closed days take one day.
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 // Up to five days between prices is markets being closed (a weekend, a holiday, a long
 // weekend, Easter); the half day covers prices stamped at different times of day.
 const CLOSED_MARKET_GAP_MS = 5.5 * DAY_MS;
@@ -309,7 +313,11 @@ function SymbolToolTip({ active, payload, point }: SymbolTooltipProps) {
   const data = point ?? payload[0].payload;
   return (
     <div className="bg-popover pointer-events-none grid grid-cols-1 gap-1.5 rounded-md border p-2 shadow-md">
-      <p className="text-muted-foreground text-xs">{formatDate(data.timestamp, dateFormatting)}</p>
+      <p className="text-muted-foreground text-xs">
+        {data.recordedAt
+          ? dateFormatting.formatDateTime(data.recordedAt)
+          : formatDate(data.timestamp, dateFormatting)}
+      </p>
 
       <p className="text-base font-bold">
         {amountFormatting.formatPrice(data.totalValue, data.currency, false)}

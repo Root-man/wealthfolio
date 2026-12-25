@@ -258,6 +258,31 @@ describe("HistoryChart (asset)", () => {
     expect(onActivityMarkerClick).not.toHaveBeenCalled();
   });
 
+  it("places prices within the day by time and shows it, with closed hours as one hour", async () => {
+    const recorded = (recordedAt: string, totalValue: number) => ({
+      ...point("2026-12-24T14:30:00Z", totalValue),
+      recordedAt,
+    });
+    const { container, findByText } = render(
+      <FormattingProvider locale="en-US" timezone="UTC">
+        <HistoryChart
+          data={[
+            point("2026-12-23T14:30:00Z", 100),
+            recorded("2026-12-24T15:00:00.000Z", 101),
+            recorded("2026-12-24T15:30:00.000Z", 102),
+            recorded("2026-12-24T16:30:00.000Z", 103),
+          ]}
+        />
+      </FormattingProvider>,
+    );
+
+    // 600 px for 2.5 hours: the night before takes one of them.
+    expect(vertices(areaPath(container)).map(([x]) => x)).toEqual([0, 240, 360, 600]);
+    const chart = container.querySelector(".recharts-wrapper")!;
+    fireEvent.mouseMove(chart, { clientX: 360, clientY: 150 });
+    expect(await findByText(/Dec 24, 2026, 3:30\sPM/)).toBeTruthy();
+  });
+
   it("draws a loss in the loss colour, line and fill, apart from another chart", () => {
     const data = [point("2026-12-01T00:00:00Z", 100), point("2026-12-02T00:00:00Z", 90)];
     // Two charts on one page, as when a kept screen sits under the one in front.

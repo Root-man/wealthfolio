@@ -758,8 +758,8 @@ pub async fn run_periodic_update(
 ) {
     tokio::time::sleep(initial_delay).await;
     info!(
-        "Periodic portfolio update started (interval: {}h)",
-        interval.as_secs() / 3600
+        "Periodic portfolio update started (interval: {}min)",
+        interval.as_secs() / 60
     );
     loop {
         let report = coordinator

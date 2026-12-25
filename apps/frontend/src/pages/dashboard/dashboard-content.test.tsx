@@ -7,8 +7,10 @@ import { AccountsSummary } from "./accounts-summary";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCurrentValuation } from "@/hooks/use-current-account-valuations";
 import { useHoldings } from "@/hooks/use-holdings";
+import { useIntradayValuations } from "@/hooks/use-intraday-points";
 import { useValuationHistory } from "@/hooks/use-valuation-history";
 import { useSettingsContext } from "@/lib/settings-provider";
+import { useMarketDataProviderSettings } from "@/pages/settings/market-data/use-market-data-settings";
 import type { HistoryChart } from "@/components/history-chart";
 import { getAutomaticHistoryChartScale } from "@/components/history-chart-scale";
 import type { ComponentProps } from "react";
@@ -60,6 +62,14 @@ vi.mock("@/hooks/use-valuation-history", () => ({
   useValuationHistory: vi.fn(),
 }));
 
+vi.mock("@/pages/settings/market-data/use-market-data-settings", () => ({
+  useMarketDataProviderSettings: vi.fn(() => ({ data: undefined })),
+}));
+
+vi.mock("@/hooks/use-intraday-points", () => ({
+  useIntradayValuations: vi.fn(),
+}));
+
 vi.mock("@/lib/settings-provider", () => ({
   useSettingsContext: vi.fn(),
 }));
@@ -105,6 +115,7 @@ vi.mock("@wealthfolio/ui", async () => {
       formatDate: () => "Jun 1, 2026",
       formatTime: () => "12:30",
       formatCalendarDate: () => "Jun 1, 2026",
+      formatDateTime: (value: Date) => value.toISOString(),
     }),
   };
 });
@@ -277,6 +288,94 @@ describe("DashboardContent", () => {
       netContributionMaxDomainSpanRatio: props.netContributionMaxDomainSpanRatio,
     });
     expect(scale.showNetContribution).toBe(true);
+  });
+
+  it.each([
+    ["1D", "2026-12-23", ["2026-12-23", "2026-12-24T15:00:00.000Z", "2026-12-24T16:00:00.000Z"]],
+    ["1M", undefined, ["2026-12-23", "2026-12-24"]],
+  ])("draws the points recorded within the day on %s", (code, startDate, dates) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-24T17:00:00Z"));
+    uiMocks.realIntervals = true;
+    window.localStorage.setItem("dashboard-period", JSON.stringify({ kind: "portfolio", code }));
+    try {
+      mockCurrentValuation(112);
+      mockUseSettingsContext.mockReturnValue({
+        settings: { baseCurrency: "USD", timezone: "UTC" },
+      } as unknown as ReturnType<typeof useSettingsContext>);
+      mockUseHoldings.mockReturnValue({
+        holdings: [],
+        isLoading: false,
+        error: null,
+      } as unknown as ReturnType<typeof useHoldings>);
+      mockUseValuationHistory.mockReturnValue({
+        valuationHistory: [
+          { valuationDate: "2026-12-23", totalValueBase: 100, netContributionBase: 90 },
+          { valuationDate: "2026-12-24", totalValueBase: 112, netContributionBase: 95 },
+        ],
+        isLoading: false,
+        isPlaceholderData: false,
+      } as unknown as ReturnType<typeof useValuationHistory>);
+      vi.mocked(useIntradayValuations).mockReturnValue(
+        [
+          ["2026-12-24T15:00:00.000Z", 110],
+          ["2026-12-24T16:00:00.000Z", 112],
+        ].map(([recordedAt, value]) => ({
+          recordedAt: recordedAt as string,
+          day: "2026-12-24",
+          value: value as number,
+          currency: "USD",
+        })),
+      );
+      mockUseQuery.mockReturnValue({
+        isLoading: false,
+        data: null,
+      } as unknown as ReturnType<typeof useQuery>);
+
+      render(<DashboardContent />);
+
+      expect(useIntradayValuations).toHaveBeenCalledWith({ type: "all" }, startDate);
+      const { data } = uiMocks.chartProps as ComponentProps<typeof HistoryChart>;
+      expect(data.map(({ date }) => date)).toEqual(dates);
+      expect(data.at(-1)).toMatchObject({
+        totalValue: 112,
+        netContribution: 95,
+      });
+    } finally {
+      vi.useRealTimers();
+      window.localStorage.removeItem("dashboard-period");
+    }
+  });
+
+  it.each([
+    [["2026-12-24T15:00:00Z", null, "2026-12-24T17:00:00+01:00"], "2026-12-24T16:00:00.000Z"],
+    [[null], undefined],
+  ])("shows when prices were last refreshed (%j)", (times, shown) => {
+    vi.mocked(useMarketDataProviderSettings).mockReturnValueOnce({
+      data: times.map((lastSyncedAt) => ({ lastSyncedAt })),
+    } as unknown as ReturnType<typeof useMarketDataProviderSettings>);
+    mockCurrentValuation(125);
+    mockUseSettingsContext.mockReturnValue({
+      settings: { baseCurrency: "USD", timezone: "UTC" },
+    } as unknown as ReturnType<typeof useSettingsContext>);
+    mockUseHoldings.mockReturnValue({
+      holdings: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useHoldings>);
+    mockUseValuationHistory.mockReturnValue({
+      valuationHistory: [],
+      isLoading: false,
+    } as unknown as ReturnType<typeof useValuationHistory>);
+    mockUseQuery.mockReturnValue({ isLoading: false, data: null } as unknown as ReturnType<
+      typeof useQuery
+    >);
+
+    render(<DashboardContent />);
+
+    expect(screen.queryByTestId("dashboard-last-refresh")?.textContent).toBe(
+      shown && `Last updated: ${shown}`,
+    );
   });
 
   it("keeps history gaps visible without reporting growth across an incomplete period", () => {

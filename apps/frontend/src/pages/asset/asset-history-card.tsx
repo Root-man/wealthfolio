@@ -7,7 +7,9 @@ import HistoryChart, {
   type HistoryChartData,
 } from "@/components/history-chart-symbol";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
+import { useIntradayQuotes } from "@/hooks/use-intraday-points";
 import { useSyncMarketDataMutation } from "@/hooks/use-sync-market-data";
+import { intradayBaseDay, withIntradayPoints } from "@/lib/intraday";
 import { QueryKeys } from "@/lib/query-keys";
 import { DataSource } from "@/lib/constants";
 import { useSettingsContext } from "@/lib/settings-provider";
@@ -36,7 +38,7 @@ import {
   useDateFormatting,
   Spinner,
 } from "@wealthfolio/ui";
-import { format, subMonths } from "date-fns";
+import { addDays, format, subMonths } from "date-fns";
 import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -99,39 +101,57 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
     to: new Date(),
   });
 
+  const dailyData: FilteredData[] = useMemo(
+    () =>
+      // Sort quotes chronologically (oldest first) for proper chart display
+      [...(quoteHistory ?? [])]
+        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+        .map((quote) => ({
+          timestamp: quote.timestamp,
+          totalValue: quote.close,
+          currency: quote.currency || currency,
+          dataSource: quote.dataSource,
+        })),
+    [quoteHistory, currency],
+  );
+
+  // A price dated further ahead is not a current one; tomorrow can be today at the exchange.
+  const lastDay = format(addDays(new Date(), 1), "yyyy-MM-dd");
+  const latestQuote = dailyData.filter((point) => dateKey(point) <= lastDay).at(-1);
+  const baseDay = intradayBaseDay(
+    selectedIntervalCode,
+    latestQuote && dateKey(latestQuote),
+    new Date(),
+  );
+  const intradayPoints = useIntradayQuotes(assetId, baseDay);
+
   const filteredData: FilteredData[] = useMemo(() => {
-    if (!quoteHistory) return [];
-
-    // Sort quotes chronologically (oldest first) for proper chart display
-    const sortedQuotes = [...quoteHistory].sort(
-      (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
-    );
-
-    if (!dateRange?.from || !dateRange?.to || selectedIntervalCode === "ALL") {
-      return sortedQuotes.map((quote) => ({
-        timestamp: quote.timestamp,
-        totalValue: quote.close,
-        currency: quote.currency || currency,
-        dataSource: quote.dataSource,
-      }));
+    if (baseDay) {
+      return withIntradayPoints(
+        dailyData.filter((point) => dateKey(point) <= lastDay),
+        dateKey,
+        baseDay,
+        intradayPoints ?? [],
+        (point, quote) => ({
+          ...quote,
+          recordedAt: point.recordedAt,
+          totalValue: point.value,
+          currency: point.currency,
+        }),
+      );
     }
 
-    return sortedQuotes
-      .filter((quote) => {
-        const quoteDate = new Date(quote.timestamp);
-        return (
-          dateRange.from && dateRange.to && quoteDate >= dateRange.from && quoteDate <= dateRange.to
-        );
-      })
-      .map((quote) => ({
-        timestamp: quote.timestamp,
-        totalValue: quote.close,
-        currency: quote.currency || currency,
-        dataSource: quote.dataSource,
-      }));
-  }, [dateRange, quoteHistory, currency, selectedIntervalCode]);
+    const { from, to } = dateRange ?? {};
+    if (!from || !to || selectedIntervalCode === "ALL") return dailyData;
 
-  const activityDateFrom = dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined;
+    return dailyData.filter((point) => {
+      const quoteDate = new Date(point.timestamp);
+      return quoteDate >= from && quoteDate <= to;
+    });
+  }, [dateRange, dailyData, selectedIntervalCode, baseDay, lastDay, intradayPoints]);
+
+  const activityDateFrom =
+    baseDay ?? (dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined);
   const activityDateTo = dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined;
   const { data: markerActivities = [], isLoading: isMarkerActivitiesLoading } =
     useAssetMarkerActivities({
@@ -155,7 +175,8 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
   }, [selectedActivityIds, markerActivities]);
 
   const { ganAmount, percentage, calculatedAt } = useMemo(() => {
-    const lastFilteredDate = filteredData.at(-1)?.timestamp;
+    const lastPoint = filteredData.at(-1);
+    const lastFilteredDate = lastPoint?.recordedAt ?? lastPoint?.timestamp;
     const startValue = filteredData[0]?.totalValue;
     const endValue = filteredData.at(-1)?.totalValue;
     const isValidStartValue = typeof startValue === "number" && startValue !== 0;
@@ -328,7 +349,9 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
 };
 
 interface FilteredData {
+  /** The daily quote's, also for a price recorded within its day. */
   timestamp: string;
+  recordedAt?: string;
   dataSource?: string;
   totalValue: number;
   currency: string;
@@ -467,7 +490,8 @@ function buildChartActivityData(
   data.forEach((point) => {
     const activitiesForPoint = activitiesByDate.get(dateKey(point));
 
-    if (!activitiesForPoint) {
+    // A day with several prices carries its activities on the last one.
+    if (!activitiesForPoint || quoteByDay.get(dateKey(point)) !== point) {
       chartData.push(point);
       return;
     }

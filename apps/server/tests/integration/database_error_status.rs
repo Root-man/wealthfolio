@@ -15,6 +15,7 @@ fn test_config(root: &Path) -> Config {
         db_path: root.join("app.db").to_string_lossy().into_owned(),
         cors_allow: vec!["*".to_string()],
         request_timeout: Duration::from_secs(30),
+        market_sync_interval: std::time::Duration::from_secs(3600),
         static_dir: "dist".to_string(),
         addons_root: root.join("addons").to_string_lossy().into_owned(),
         raw_secret_key: vec![7; 32],

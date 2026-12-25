@@ -12,4 +12,5 @@ pub use quote_sync_state_repository::QuoteSyncStateRepository;
 
 // Re-export trait from core for convenience
 pub use repository::MarketDataRepository;
+pub(crate) use repository::SOURCE_PRIORITY_CASE_Q;
 pub use wealthfolio_core::quotes::SyncStateStore;

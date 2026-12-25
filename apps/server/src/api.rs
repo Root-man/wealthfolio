@@ -55,6 +55,7 @@ mod goals;
 mod health;
 mod holdings;
 mod institutions;
+mod intraday;
 mod limits;
 mod market_data;
 mod net_worth;
@@ -187,7 +188,7 @@ fn app_router_with_profiles(
     config: &Config,
 ) -> anyhow::Result<Router> {
     let cors = cors_layer(config)?;
-    profiles.start_connected_profiles();
+    profiles.start_profiles();
 
     let openapi = ApiDoc::openapi();
 
@@ -209,6 +210,7 @@ fn app_router_with_profiles(
         .merge(assets::router())
         .merge(entity_images::router())
         .merge(institutions::router())
+        .merge(intraday::router())
         .merge(secrets::router())
         .merge(addon_network::router())
         .merge(addon_redirects::router())

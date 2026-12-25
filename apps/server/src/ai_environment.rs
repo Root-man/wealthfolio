@@ -87,6 +87,7 @@ pub struct ServerAiEnvironment {
     drift_service: Arc<dyn DriftServiceTrait>,
     payee_service: Arc<wealthfolio_spending::payees::PayeeService>,
     subscription_service: Arc<wealthfolio_spending::recurring::SubscriptionService>,
+    intraday_repository: Arc<wealthfolio_storage_sqlite::intraday::IntradayRepository>,
 }
 
 impl ServerAiEnvironment {
@@ -131,6 +132,7 @@ impl ServerAiEnvironment {
         drift_service: Arc<dyn DriftServiceTrait>,
         payee_service: Arc<wealthfolio_spending::payees::PayeeService>,
         subscription_service: Arc<wealthfolio_spending::recurring::SubscriptionService>,
+        intraday_repository: Arc<wealthfolio_storage_sqlite::intraday::IntradayRepository>,
     ) -> Self {
         Self {
             base_currency,
@@ -171,6 +173,7 @@ impl ServerAiEnvironment {
             drift_service,
             payee_service,
             subscription_service,
+            intraday_repository,
         }
     }
 }
@@ -297,6 +300,7 @@ impl AgentEnvironment for ServerAiEnvironment {
                 self.event_bus.clone(),
                 self.health_service.clone(),
                 self.goal_service.clone(),
+                self.intraday_repository.clone(),
             ),
             PortfolioJobConfig {
                 account_ids: None,

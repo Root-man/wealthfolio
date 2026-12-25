@@ -65,6 +65,7 @@ use wealthfolio_storage_sqlite::{
     fx::FxRepository,
     goals::GoalRepository,
     health::HealthDismissalRepository,
+    intraday::IntradayRepository,
     limits::ContributionLimitRepository,
     market_data::{MarketDataRepository, QuoteSyncStateRepository},
     portfolio::{snapshot::SnapshotRepository, valuation::ValuationRepository},
@@ -173,6 +174,9 @@ pub struct AppState {
     pub mcp_enabled: bool,
     /// Whether agent tool calls are audited (from `Config::mcp_audit_enabled`).
     pub mcp_audit_enabled: bool,
+    pub intraday_repository: Arc<wealthfolio_storage_sqlite::intraday::IntradayRepository>,
+    /// Time between two periodic updates (from `Config::market_sync_interval`).
+    pub market_sync_interval: std::time::Duration,
     // Drop after the services; retained even when all SQLite connections are idle.
     pub(crate) _database_owner: Arc<db::DatabaseOwner>,
 }
@@ -1044,6 +1048,7 @@ async fn initialize_profile_state(
     let ai_chat_repository = Arc::new(AiChatRepository::new(pool.clone(), writer.clone()));
 
     let event_bus = EventBus::new(256);
+    let intraday_repository = Arc::new(IntradayRepository::new(pool.clone(), writer.clone()));
 
     // Create the AI environment and chat service using the new wealthfolio-ai crate
     let ai_environment = Arc::new(ServerAiEnvironment::new(
@@ -1085,6 +1090,7 @@ async fn initialize_profile_state(
         drift_service.clone(),
         payee_service.clone(),
         subscription_service.clone(),
+        intraday_repository.clone(),
     ));
     let agent_environment: Arc<dyn wealthfolio_agent_tools::AgentEnvironment> =
         ai_environment.clone();
@@ -1169,6 +1175,7 @@ async fn initialize_profile_state(
         profile_binding.clone(),
         spending_settings_service.clone(),
         categorization_rules_service.clone(),
+        intraday_repository.clone(),
     )?);
 
     let data_export_service = Arc::new(wealthfolio_core::exports::DataExportService::new(
@@ -1286,6 +1293,8 @@ async fn initialize_profile_state(
         agent_environment,
         mcp_enabled: config.mcp_enabled,
         mcp_audit_enabled: config.mcp_audit_enabled,
+        intraday_repository,
+        market_sync_interval: config.market_sync_interval,
     });
 
     #[cfg(feature = "device-sync")]

@@ -13,6 +13,8 @@ pub struct Config {
     pub db_path: String,
     pub cors_allow: Vec<String>,
     pub request_timeout: Duration,
+    /// Time between two market data refreshes (WF_MARKET_SYNC_INTERVAL_MINUTES).
+    pub market_sync_interval: Duration,
     pub static_dir: String,
     pub addons_root: String,
     /// Raw master key (used only for secret-store migration from old raw key)
@@ -67,6 +69,11 @@ impl Config {
             .collect();
         let request_timeout =
             ordinary_request_timeout(std::env::var("WF_REQUEST_TIMEOUT_MS").ok().as_deref());
+        let market_sync_interval = market_sync_interval(
+            std::env::var("WF_MARKET_SYNC_INTERVAL_MINUTES")
+                .ok()
+                .as_deref(),
+        )?;
         let static_dir = std::env::var("WF_STATIC_DIR").unwrap_or_else(|_| "dist".into());
         let raw_secret_key = load_secret_key(
             std::env::var_os("WF_SECRET_KEY"),
@@ -190,6 +197,7 @@ impl Config {
             db_encryption_required,
             cors_allow,
             request_timeout,
+            market_sync_interval,
             static_dir,
             addons_root,
             raw_secret_key,
@@ -297,6 +305,20 @@ fn ordinary_request_timeout(value: Option<&str>) -> Duration {
     Duration::from_millis(millis)
 }
 
+fn market_sync_interval(value: Option<&str>) -> anyhow::Result<Duration> {
+    let minutes = match value.map(str::trim).filter(|value| !value.is_empty()) {
+        None => 60,
+        Some(value) => value
+            .parse::<u32>()
+            .ok()
+            .filter(|minutes| *minutes >= 5)
+            .with_context(|| {
+                format!("Invalid WF_MARKET_SYNC_INTERVAL_MINUTES value: \"{value}\". Expected a whole number of minutes, 5 or more")
+            })?,
+    };
+    Ok(Duration::from_secs(u64::from(minutes) * 60))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -316,6 +338,24 @@ mod tests {
             ordinary_request_timeout(Some(" 30000 ")),
             Duration::from_secs(30)
         );
+    }
+
+    #[test]
+    fn market_sync_interval_defaults_to_an_hour_and_rejects_invalid_values() {
+        for (value, minutes) in [
+            (None, 60),
+            (Some(""), 60),
+            (Some("5"), 5),
+            (Some(" 90 "), 90),
+        ] {
+            assert_eq!(
+                market_sync_interval(value).unwrap(),
+                Duration::from_secs(minutes * 60)
+            );
+        }
+        for value in ["0", "4", "-5", "1.5", "1h", "99999999999"] {
+            assert!(market_sync_interval(Some(value)).is_err(), "{value}");
+        }
     }
 
     #[test]
@@ -414,6 +454,10 @@ mod tests {
                 ],
             ),
             ("cannot be", &[("WF_AUTH_PASSWORD_HASH", "configured")]),
+            (
+                "WF_MARKET_SYNC_INTERVAL_MINUTES",
+                &[("WF_MARKET_SYNC_INTERVAL_MINUTES", "1")],
+            ),
             ("Refusing to start", &[("WF_LISTEN_ADDR", "0.0.0.0:8088")]),
             (
                 "WF_MCP_ENABLED=true",

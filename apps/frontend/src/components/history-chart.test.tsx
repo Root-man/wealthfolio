@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
+import { FormattingProvider } from "@wealthfolio/ui";
 import { describe, expect, it, vi } from "vitest";
 import { HistoryChart, zeroSplit } from "./history-chart";
+
+let tooltip: unknown = {};
 
 vi.mock("@/hooks/use-balance-privacy", () => ({
   useBalancePrivacy: () => ({ isBalanceHidden: false }),
@@ -33,7 +36,9 @@ vi.mock("recharts", () => ({
   ),
   XAxis: () => null,
   ReferenceDot: () => null,
-  Tooltip: () => null,
+  Tooltip: ({ content }: { content: (props: unknown) => ReactNode }) => (
+    <div data-testid="tooltip">{content(tooltip)}</div>
+  ),
 }));
 
 describe("HistoryChart incomplete values", () => {
@@ -63,6 +68,21 @@ describe("HistoryChart incomplete values", () => {
     const domain: number[] = JSON.parse(screen.getByTestId("domain").textContent ?? "[]");
     expect(Math.max(...domain)).toBeLessThan(1000);
   });
+});
+
+it.each([
+  ["2026-01-02", /^Jan 2, 2026Total/],
+  ["2026-01-02T15:30:00.000Z", /^Jan 2, 2026, 3:30\sPM/],
+])("shows the time of a value recorded within the day (%s)", (date, shown) => {
+  const point = { date, totalValue: 100, netContribution: 50, currency: "USD" };
+  tooltip = { active: true, payload: [{ dataKey: "totalValue", payload: point }] };
+  render(
+    <FormattingProvider locale="en-US" timezone="UTC">
+      <HistoryChart data={[point]} />
+    </FormattingProvider>,
+  );
+  expect(screen.getByTestId("tooltip").textContent).toMatch(shown);
+  tooltip = {};
 });
 
 // Browsers paint no gradient on a flat line.

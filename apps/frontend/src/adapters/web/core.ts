@@ -50,6 +50,7 @@ export const COMMANDS: CommandMap = {
   get_asset_holdings: { method: "GET", path: "/holdings/by-asset" },
   get_asset_lots: { method: "GET", path: "/holdings/lots" },
   get_historical_valuations: { method: "GET", path: "/valuations/history" },
+  get_intraday_valuations: { method: "POST", path: "/valuations/intraday/query" },
   get_latest_valuations: { method: "GET", path: "/valuations/latest" },
   get_current_valuation: { method: "POST", path: "/valuations/current/query" },
   get_portfolio_allocations: { method: "POST", path: "/allocations/query" },
@@ -174,6 +175,7 @@ export const COMMANDS: CommandMap = {
   search_symbol: { method: "GET", path: "/market-data/search" },
   resolve_symbol_quote: { method: "GET", path: "/market-data/resolve-currency" },
   get_quote_history: { method: "GET", path: "/market-data/quotes/history" },
+  get_intraday_quotes: { method: "GET", path: "/market-data/quotes/intraday" },
   fetch_dividends: { method: "GET", path: "/market-data/dividends" },
   get_latest_quotes: { method: "POST", path: "/market-data/quotes/latest" },
   update_quote: { method: "PUT", path: "/market-data/quotes" },
@@ -657,6 +659,14 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       if (p?.endDate) params.set("endDate", p.endDate);
       const qs = params.toString();
       if (qs) url += `?${qs}`;
+      break;
+    }
+    case "get_intraday_valuations": {
+      body = JSON.stringify(payload);
+      break;
+    }
+    case "get_intraday_quotes": {
+      url += `?${new URLSearchParams(payload as { assetId: string; startDate: string })}`;
       break;
     }
     case "get_latest_valuations": {

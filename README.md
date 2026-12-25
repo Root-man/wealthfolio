@@ -369,6 +369,9 @@ All configuration is done via environment variables in `.env.web`.
   (default: `*`). **Required when auth is enabled** — wildcard `*` is rejected.
   - Example: `https://wealthfolio.example.com`
 - `WF_REQUEST_TIMEOUT_MS` - Request timeout in milliseconds (default: `300000`)
+- `WF_MARKET_SYNC_INTERVAL_MINUTES` - Minutes between two market data refreshes
+  (default: `60`, minimum: `5`). Each one records a point for the 1D and 1W
+  charts
 - `WF_STATIC_DIR` - Directory for serving static frontend assets (default:
   `dist`)
 - `WF_SECRET_KEY` - 32-byte key used for secrets encryption and JWT signing

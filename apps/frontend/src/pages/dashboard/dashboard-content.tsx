@@ -7,16 +7,19 @@ import { useHapticFeedback } from "@/hooks";
 import { useCurrentValuation } from "@/hooks/use-current-account-valuations";
 import { useHoldings } from "@/hooks/use-holdings";
 import { HoldingsScopeNotice } from "@/components/holdings-scope-notice";
+import { useIntradayValuations } from "@/hooks/use-intraday-points";
 import { useValuationHistory } from "@/hooks/use-valuation-history";
+import { withIntradayPoints } from "@/lib/intraday";
 import { HoldingType, isAlternativeAssetKind } from "@/lib/constants";
 import { ReturnPercent } from "@/components/return-percent";
 import { performancePeriodPnl } from "@/lib/performance";
 import { QueryKeys } from "@/lib/query-keys";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { PortfolioUpdateTrigger } from "@/pages/dashboard/portfolio-update-trigger";
+import { useMarketDataProviderSettings } from "@/pages/settings/market-data/use-market-data-settings";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { TimePeriod as UITimePeriod } from "@wealthfolio/ui";
-import { GainAmount, IntervalSelector } from "@wealthfolio/ui";
+import { GainAmount, IntervalSelector, useDateFormatting } from "@wealthfolio/ui";
 import { DatePeriodPicker } from "@/features/spending/components/date-period-picker";
 import { PeriodNavigation } from "@/features/spending/components/period-navigation";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
@@ -100,6 +103,12 @@ export function DashboardContent({
     error: currentValuationError,
   } = useCurrentValuation(scope, { includeAccounts: true });
   const { triggerHaptic } = useHapticFeedback();
+  const dateFormatting = useDateFormatting();
+  const { data: providers } = useMarketDataProviderSettings();
+  // The latest time any provider returned prices; a failed refresh leaves it as it was.
+  const lastRefresh = providers
+    ?.flatMap(({ lastSyncedAt }) => (lastSyncedAt ? [new Date(lastSyncedAt).getTime()] : []))
+    .reduce((latest, time) => Math.max(latest, time), 0);
 
   // Filter holdings for display (exclude alternative assets and cash for TopHoldings)
   const holdings = useMemo(() => {
@@ -116,16 +125,20 @@ export function DashboardContent({
   const totalValue = portfolioCurrentValuation?.summary.totalValueBase ?? 0;
 
   const valuationHistoryRange = isAllTime ? undefined : dateRange;
-  const { valuationHistory, isLoading: isValuationHistoryLoading } = useValuationHistory(
-    valuationHistoryRange,
-    scope,
-  );
+  const {
+    valuationHistory,
+    isLoading: isValuationHistoryLoading,
+    isPlaceholderData: isPreviousHistory,
+  } = useValuationHistory(valuationHistoryRange, scope);
 
   const baseCurrency = settings?.baseCurrency ?? "USD";
 
   const startDate =
     !isAllTime && dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined;
   const endDate = !isAllTime && dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined;
+  const intradayBaseDay =
+    selectedInterval === "1D" || selectedInterval === "1W" ? startDate : undefined;
+  const intradayPoints = useIntradayValuations(scope, intradayBaseDay);
   const datesReady = isAllTime || (!!startDate && !!endDate);
 
   const scopeKey = accountScopeKey(scope);
@@ -164,7 +177,7 @@ export function DashboardContent({
       : undefined);
 
   const chartData = useMemo(() => {
-    return (
+    const daily =
       valuationHistory
         // A day the engine could not fully convert carries a partial value;
         // it is not plotted rather than drawn as if it were complete.
@@ -174,9 +187,22 @@ export function DashboardContent({
           totalValue: item.totalValueBase,
           netContribution: item.netContributionBase,
           currency: item.baseCurrency ?? baseCurrency,
-        })) ?? []
+        })) ?? [];
+    // Rows of the previous scope must not be mixed with this one's points.
+    if (!intradayBaseDay || !intradayPoints || isPreviousHistory) return daily;
+    return withIntradayPoints(
+      daily,
+      (row) => row.date,
+      intradayBaseDay,
+      intradayPoints,
+      (point, row) => ({
+        ...row,
+        isUnavailable: false,
+        date: point.recordedAt,
+        totalValue: point.value,
+      }),
     );
-  }, [valuationHistory, baseCurrency]);
+  }, [valuationHistory, baseCurrency, intradayBaseDay, intradayPoints, isPreviousHistory]);
 
   const chartMinDomainSpanRatio = useMemo(
     () => getDashboardChartMinDomainSpanRatio(selectedInterval),
@@ -268,6 +294,13 @@ export function DashboardContent({
               </span>
             )}
           </div>
+          {!!lastRefresh && (
+            <p className="text-muted-foreground text-xs" data-testid="dashboard-last-refresh">
+              {t("account:last_updated", {
+                date: dateFormatting.formatDateTime(new Date(lastRefresh)),
+              })}
+            </p>
+          )}
         </div>
       </div>
 

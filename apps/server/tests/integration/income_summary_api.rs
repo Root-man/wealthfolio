@@ -15,6 +15,7 @@ fn test_config(db_path: String, addons_root: String) -> Config {
         db_path,
         cors_allow: vec!["*".to_string()],
         request_timeout: Duration::from_secs(30),
+        market_sync_interval: std::time::Duration::from_secs(3600),
         static_dir: "dist".to_string(),
         addons_root,
         raw_secret_key: vec![7; 32],

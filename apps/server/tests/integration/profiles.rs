@@ -56,6 +56,7 @@ fn test_config(path: &std::path::Path) -> Config {
         db_path: path.join("app.db").to_string_lossy().into_owned(),
         cors_allow: vec!["*".into()],
         request_timeout: Duration::from_secs(30),
+        market_sync_interval: std::time::Duration::from_secs(3600),
         static_dir: "dist".into(),
         addons_root: path.to_string_lossy().into_owned(),
         raw_secret_key: vec![7; 32],
@@ -531,6 +532,28 @@ async fn delete_profile_closes_runtime_and_supports_empty_installation() {
         .create("New", wealthfolio_core::profiles::PROFILE_AVATARS[0])
         .unwrap();
     assert!(reopened.runtime(new.id).await.is_ok());
+}
+
+/// The periodic market sync belongs to a profile's runtime: a restart must not
+/// leave it waiting for the first visitor.
+#[tokio::test]
+async fn profiles_start_with_the_server_before_anyone_opens_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = test_config(dir.path());
+    let _router = wealthfolio_server::api::app_router_from_config(&config)
+        .await
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(30), async {
+        let opened = || {
+            let profiles = std::fs::read_dir(dir.path().join("profiles")).ok()?;
+            Some(profiles.flatten().any(|p| p.path().join("app.db").exists()))
+        };
+        while opened() != Some(true) {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("the profile database must be opened without a request");
 }
 
 #[tokio::test]

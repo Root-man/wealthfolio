@@ -82,6 +82,8 @@ services:
       WF_CORS_ALLOW_ORIGINS: "${WF_CORS_ALLOW_ORIGINS:-}"
       # Empty uses the shared timeout matrix; overrides apply to routine routes.
       WF_REQUEST_TIMEOUT_MS: "${WF_REQUEST_TIMEOUT_MS:-}"
+      # Minutes between two market data refreshes (default: 60, minimum: 5).
+      WF_MARKET_SYNC_INTERVAL_MINUTES: "${WF_MARKET_SYNC_INTERVAL_MINUTES:-}"
     healthcheck:
       test:
         ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8088/api/v1/healthz"]
