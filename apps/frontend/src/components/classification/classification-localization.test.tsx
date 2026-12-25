@@ -23,6 +23,9 @@ import { modelPresetTitle } from "@/pages/allocation-targets/components/model-pr
 import { ModelPresetPicker } from "@/pages/allocation-targets/components/model-preset-picker";
 import { DrillableDonutChart } from "@/pages/holdings/components/drillable-donut-chart";
 
+vi.mock("@/hooks/use-balance-privacy", () => ({
+  useBalancePrivacy: () => ({ isBalanceHidden: false }),
+}));
 vi.mock("@/adapters", () => ({
   getTaxonomy: vi.fn(),
   getTaxonomies: vi.fn(),

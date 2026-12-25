@@ -214,7 +214,7 @@ for (const [direction, width, currency] of [
       await gotoAppPath(page, `/insights?dir=${direction}`);
       const accountAllocation = page.locator('[data-widget-id="accounts"]');
       await expect(accountAllocation.getByText("N/A", { exact: true })).toBeVisible();
-      await expect(accountAllocation.locator(".recharts-surface")).toHaveCount(0);
+      await expect(accountAllocation.getByRole("listitem")).toHaveCount(0);
       await accountAllocation.screenshot({
         path: test.info().outputPath("account-allocation-missing.png"),
         animations: "disabled",
@@ -423,7 +423,7 @@ for (const [direction, width, currency] of [
         animations: "disabled",
       });
       await gotoAppPath(page, `/insights?dir=${direction}`);
-      await expect(accountAllocation.locator(".recharts-surface")).toBeVisible();
+      await expect(accountAllocation.getByRole("listitem").first()).toBeVisible();
       await expect(accountAllocation.getByText("N/A", { exact: true })).toHaveCount(0);
       await expect(allocationHelp).toHaveCount(0);
       await accountAllocation.screenshot({
